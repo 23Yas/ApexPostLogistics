@@ -23,3 +23,8 @@
 ## Certificate handling in development
 
 Local development uses the ASP.NET Core dev certificate. Certificate validation is **never** disabled in Release builds. Any localhost bypass for the dev certificate is allowed only inside `#if DEBUG` blocks in the mobile app, and is documented here rather than weakening production TLS.
+
+## Log hygiene
+
+- Serilog request logging excludes query strings; request/response bodies are never logged.
+- `SensitiveDataMaskingPolicy` + `SensitivePropertyMaskingEnricher` (`ApexPost.Api/Observability/`) mask any property/parameter named like a credential or PII field (password, token, secret, api key, authorization, e-mail, phone, address, …) to `***MASKED***` before events reach the console/file sinks. Only safe operational ids (`StaffId`, `CourierId`) are enriched onto log events — see OBSERVABILITY.md.
