@@ -1,0 +1,29 @@
+@* Shared alert component for success/error feedback across admin pages. *@
+
+@if (!string.IsNullOrWhiteSpace(Message))
+{
+    <div class="alert @CssClass alert-dismissible fade show" role="alert">
+        @Message
+        <button type="button" class="btn-close" @onclick="Dismiss" aria-label="Close"></button>
+    </div>
+}
+
+@code {
+    /// <summary>The message to display; empty hides the alert.</summary>
+    [Parameter] public string? Message { get; set; }
+
+    /// <summary>Bootstrap contextual class suffix, e.g. "danger" or "success".</summary>
+    [Parameter] public string Kind { get; set; } = "danger";
+
+    [Parameter] public EventCallback OnDismiss { get; set; }
+
+    private string CssClass => Kind switch
+    {
+        "success" => "alert-success",
+        "warning" => "alert-warning",
+        "info" => "alert-info",
+        _ => "alert-danger"
+    };
+
+    private Task Dismiss() => OnDismiss.InvokeAsync();
+}

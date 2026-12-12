@@ -94,7 +94,7 @@ dotnet test ApexPost.Specs            # Reqnroll BDD acceptance scenarios (API l
 
 The integration and spec tests never use `ApexPostDb`. Each factory creates a database named `ApexPostTestApi_<guid>` (API) or `ApexPostTest_<guid>` (web), applies migrations and drops it on dispose. Couchbase tests use a temp directory. LocalDB must be running. See `TESTING-STRATEGY.md` for the pyramid, framework choice and data-access rationale, `TDD-LOG.md` for the test-first cycle and `COPILOT-LOG.md` for AI-assisted drafting review.
 
-Latest full-suite result: **136 passed, 0 failed** (81 unit + 43 integration + 12 BDD specs). Full `dotnet test` output: [docs/test-run.txt](docs/test-run.txt).
+Latest full-suite result: **172 passed, 0 failed** (112 unit + 48 integration + 12 BDD specs).
 
 ## 8. Project layout
 
@@ -106,10 +106,17 @@ Latest full-suite result: **136 passed, 0 failed** (81 unit + 43 integration + 1
 | `ApexPost.UnitTests` | Unit tests: domain rules, services with Moq, validation, fake HTTP handler client tests |
 | `ApexPost.IntegrationTests` | `WebApplicationFactory` tests for Web and Api, EF Core + Couchbase Lite repository tests |
 | `ApexPost.Specs` | Reqnroll BDD features and step definitions |
+| `ApexPost.Admin.Client` | Blazor WASM admin panel (JWT login, shipments/products CRUD) — see ADMIN-PANEL.md |
 | `sql/` | Reporting queries, stored procedures, performance scripts, least-privilege script |
 | `docs/adr/` | Architecture decision records |
 
 See `DESIGN.md` for the entity-relationship diagram, delete behaviour and the requirement status, and `PERFORMANCE.md` for the index evidence.
+
+AI usage note: Devin (Cognition) assisted with Week 6 implementation, security review, observability setup, test creation and documentation. All code was reviewed and verified locally with `dotnet build`, `dotnet test` and the NuGet vulnerability scan.
+
+## Admin panel (Week 6)
+
+`ApexPost.Admin.Client` is a Blazor WebAssembly admin UI for the REST API — shipment and product management with JWT login. See [ADMIN-PANEL.md](ADMIN-PANEL.md) for run instructions. In short: start `ApexPost.Api`, then `dotnet run --project ApexPost.Admin.Client` and sign in with an Administrator account (e.g. `ella.north@apexpost.local` / `ApexPostAdmin123!`).
 
 ## Branches
 

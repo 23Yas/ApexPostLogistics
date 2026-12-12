@@ -1,0 +1,179 @@
+@page "/shipments/{TrackingNumber}/edit"
+@attribute [Authorize(Roles = "Admin")]
+@inject ApexApiClient Api
+
+<PageTitle>Edit @TrackingNumber - ApexPost Admin</PageTitle>
+
+<h1>Edit shipment @TrackingNumber</h1>
+
+@if (isLoading)
+{
+    <p>Loading shipment...</p>
+}
+else if (model is null)
+{
+    <div class="alert alert-warning">
+        Shipment <strong>@TrackingNumber</strong> was not found.
+        <a href="shipments" class="btn btn-sm btn-outline-secondary ms-2">Back to list</a>
+    </div>
+}
+else
+{
+    <ErrorAlert Message="@errorMessage" Kind="danger" OnDismiss="() => errorMessage = string.Empty" />
+
+    <div class="card" style="max-width: 720px;">
+        <div class="card-body">
+            <EditForm Model="model" OnValidSubmit="Save">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" />
+
+                <div class="mb-3">
+                    <label class="form-label">Tracking number</label>
+                    <InputText class="form-control" @bind-Value="model.TrackingNumber" disabled />
+                    <div class="form-text">The tracking number cannot be changed.</div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Weight (kg)</label>
+                        <InputNumber class="form-control" @bind-Value="model.WeightKg" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Price</label>
+                        <InputNumber class="form-control" @bind-Value="model.Price" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Recipient name</label>
+                        <InputText class="form-control" @bind-Value="model.RecipientName" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Recipient phone</label>
+                        <InputText class="form-control" @bind-Value="model.RecipientPhone" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Recipient city</label>
+                        <InputText class="form-control" @bind-Value="model.RecipientCity" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Recipient address</label>
+                        <InputText class="form-control" @bind-Value="model.RecipientAddress" />
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary" disabled="@isSaving">
+                        @(isSaving ? "Saving..." : "Save changes")
+                    </button>
+                    <a class="btn btn-outline-secondary ms-2" href="shipments/@TrackingNumber">Cancel</a>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>Route parameter: the APX-XXXXXXXX tracking number.</summary>
+    [Parameter] public string TrackingNumber { get; set; } = string.Empty;
+
+    private ShipmentEditModel? model;
+    private bool isLoading = true;
+    private bool isSaving;
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        try
+        {
+            var shipment = await Api.GetShipmentAsync(TrackingNumber);
+            model = shipment is null ? null : new ShipmentEditModel
+            {
+                TrackingNumber = shipment.TrackingNumber,
+                WeightKg = shipment.WeightKg,
+                Price = shipment.Price,
+                RecipientName = shipment.Recipient?.Name ?? string.Empty,
+                RecipientPhone = shipment.Recipient?.Phone ?? string.Empty,
+                RecipientAddress = shipment.Recipient?.Address ?? string.Empty,
+                RecipientCity = shipment.Recipient?.City ?? string.Empty
+            };
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ApiErrorText.Format(ex);
+            model = null;
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again.";
+            model = null;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task Save()
+    {
+        if (model is null) return;
+        isSaving = true;
+        errorMessage = string.Empty;
+        try
+        {
+            await Api.UpdateShipmentAsync(TrackingNumber, new UpdateShipmentRequest
+            {
+                TrackingNumber = model.TrackingNumber,
+                WeightKg = model.WeightKg,
+                Price = model.Price,
+                RecipientName = model.RecipientName,
+                RecipientPhone = model.RecipientPhone,
+                RecipientAddress = model.RecipientAddress,
+                RecipientCity = model.RecipientCity
+            });
+            Navigation.NavigateTo($"/shipments/{TrackingNumber}");
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ApiErrorText.Format(ex);
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private sealed class ShipmentEditModel
+    {
+        public string TrackingNumber { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Range(0.1, 70, ErrorMessage = "Weight must be between 0.1 and 70 kg")]
+        public decimal WeightKg { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Range(0, 100000, ErrorMessage = "Price must be between 0 and 100000")]
+        public decimal Price { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Recipient name is required")]
+        [System.ComponentModel.DataAnnotations.StringLength(200)]
+        public string RecipientName { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Recipient phone is required")]
+        [System.ComponentModel.DataAnnotations.Phone(ErrorMessage = "Enter a valid phone number")]
+        [System.ComponentModel.DataAnnotations.StringLength(32)]
+        public string RecipientPhone { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Recipient address is required")]
+        [System.ComponentModel.DataAnnotations.StringLength(400)]
+        public string RecipientAddress { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Recipient city is required")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string RecipientCity { get; set; } = string.Empty;
+    }
+}
