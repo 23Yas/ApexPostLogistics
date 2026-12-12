@@ -32,25 +32,71 @@ The Week 6 fixes already satisfy the security intent of this gate: vulnerable pa
 
 ## Required Sonar baseline/final evidence
 
-The Sonar dashboard itself requires running the local SonarQube container and web UI. Run:
+The fixes are already merged, so the **baseline must be analysed from the pre-Week6 commit** (`d402aa2`, the last master commit before the Week 6 merge). Use a separate git worktree so the fixed working tree is not disturbed:
+
+```powershell
+# from the repository root
+git worktree add ..\ApexPostLogistics-baseline d402aa2
+New-Item -ItemType Directory -Force ..\ApexPostLogistics-baseline\scripts | Out-Null
+Copy-Item .\scripts\analyze-sonar.ps1 ..\ApexPostLogistics-baseline\scripts\
+```
+
+Start SonarQube and create a token (default login is `admin` / `admin`; change the password when prompted):
 
 ```powershell
 docker compose -f docker-compose.sonarqube.yml up -d
-# wait for http://localhost:9000 to report UP
+# wait until http://localhost:9000/api/system/status reports UP
 $env:SONAR_TOKEN = "<token created in SonarQube UI>"
-.\scripts\analyze-sonar.ps1 -SonarToken $env:SONAR_TOKEN
 ```
+
+Before running analyses, create the custom quality gate in SonarQube (`Quality Gates → New`) and set it as default so both projects use it:
+
+- `Coverage on New Code` ≥ 70%
+- `Security Hotspots Reviewed` = 100%
+- `Vulnerabilities` = 0 on new code
+- `Reliability Rating on New Code` = A
+- `Security Rating on New Code` = A
+- If the UI exposes severity-specific issue conditions, ensure no new Blocker/Critical issues
+
+Run the **baseline** analysis from the baseline worktree (pre-fix code, 136-test era):
+
+```powershell
+cd ..\ApexPostLogistics-baseline
+.\scripts\analyze-sonar.ps1 `
+  -SonarToken $env:SONAR_TOKEN `
+  -ProjectKey apexpost-logistics-baseline `
+  -ProjectName "ApexPost Logistics Baseline" `
+  -ProjectVersion baseline `
+  -ResultsDirectory artifacts/sonar-baseline
+```
+
+Run the **final** analysis from the fixed Week 6 tree:
+
+```powershell
+cd E:\DotnetTraining\Week2_Assignment\ApexPostLogistics
+.\scripts\analyze-sonar.ps1 `
+  -SonarToken $env:SONAR_TOKEN `
+  -ProjectKey apexpost-logistics-week6 `
+  -ProjectName "ApexPost Logistics Week 6" `
+  -ProjectVersion week6 `
+  -ResultsDirectory artifacts/sonar-week6
+```
+
+Prerequisite for both runs: SQL Server LocalDB must be running because integration/spec tests create real test databases.
 
 Capture and save these screenshots under `docs/week6/`:
 
 - `sonar-baseline-dashboard.png`
 - `sonar-baseline-quality-gate.png`
+- `sonar-baseline-issues.png`
+- `sonar-baseline-coverage.png`
 - `sonar-after-dashboard.png`
 - `sonar-after-quality-gate.png`
-- `sonar-coverage.png`
+- `sonar-after-issues.png`
+- `sonar-after-coverage.png`
 - `sonar-security-hotspots.png`
 
-Record in this report after the run: quality gate result, bugs, vulnerabilities, security hotspots, code smells, coverage, duplications, technical debt and debt ratio. Do not invent values; paste the actual Sonar numbers here.
+Record in this report after the run: quality gate result, bugs, vulnerabilities, security hotspots, code smells, coverage, duplications, technical debt and debt ratio for **both** projects. Do not invent values; paste the actual Sonar numbers here.
 
 ## Code smells / complexity work completed
 

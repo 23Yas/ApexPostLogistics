@@ -4,6 +4,9 @@ param(
     [string]$SonarToken,
 
     [string]$SonarHostUrl = "http://localhost:9000",
+    [string]$ProjectKey = "apexpost-logistics",
+    [string]$ProjectName = "ApexPost Logistics",
+    [string]$ProjectVersion = "week6",
     [string]$ResultsDirectory = "artifacts/sonar"
 )
 
@@ -13,24 +16,27 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 New-Item -ItemType Directory -Force -Path $ResultsDirectory | Out-Null
 $coverageDirectory = Join-Path $ResultsDirectory "coverage"
 New-Item -ItemType Directory -Force -Path $coverageDirectory | Out-Null
-$openCoverReport = Join-Path $ResultsDirectory "coverage.opencover.xml"
+$openCoverDirectory = Join-Path $ResultsDirectory "opencover"
+$openCoverReport = Join-Path $openCoverDirectory "OpenCover.xml"
 
 # SonarScanner for .NET requires begin -> build -> test -> end. Coverage is
 # collected during the test step and converted to OpenCover before scanner end.
 $arguments = @(
     "sonarscanner", "begin",
-    "/k:apexpost-logistics",
-    "/n:ApexPost Logistics",
-    "/v:week6",
+    "/k:$ProjectKey",
+    "/n:$ProjectName",
+    "/v:$ProjectVersion",
     "/d:sonar.host.url=$SonarHostUrl",
     "/d:sonar.token=$SonarToken",
-    "/d:sonar.cs.opencover.reportsPaths=$openCoverReport"
+    "/d:sonar.cs.opencover.reportsPaths=$openCoverReport",
+    "/d:sonar.exclusions=**/bin/**,**/obj/**,**/wwwroot/lib/**,**/Migrations/**,**/*.Designer.cs,**/Generated/**",
+    "/d:sonar.coverage.exclusions=**/bin/**,**/obj/**,**/wwwroot/**"
 )
 
 & dotnet @arguments
 if ($LASTEXITCODE -ne 0) { throw "SonarScanner begin failed." }
 
-dotnet build ApexPostLogistics.slnx --no-restore
+dotnet build ApexPostLogistics.slnx
 if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 
 foreach ($project in @(
@@ -57,20 +63,21 @@ if (-not $coberturaFiles) {
 Write-Host "Converting coverage to OpenCover for SonarQube..."
 & reportgenerator `
     "-reports:$($coberturaFiles -join ';')" `
-    "-targetdir:$ResultsDirectory" `
+    "-targetdir:$openCoverDirectory" `
     "-reporttypes:OpenCover" `
     "-assemblyfilters:+ApexPost.*"
 if ($LASTEXITCODE -ne 0) { throw "Coverage conversion failed." }
 
-if (-not (Test-Path $openCoverReport)) {
-    $generated = Get-ChildItem -Path $ResultsDirectory -Recurse -Filter *.xml |
-        Where-Object { $_.Name -match 'OpenCover|opencover' } |
-        Select-Object -First 1
-    if ($generated) { $openCoverReport = $generated.FullName }
+$generated = Get-ChildItem -Path $ResultsDirectory -Recurse -Filter *.xml |
+    Where-Object { $_.Name -match 'OpenCover|opencover' } |
+    Select-Object -First 1
+
+if (-not $generated) {
+    throw "OpenCover report was not generated under $ResultsDirectory."
 }
 
-if (-not (Test-Path $openCoverReport)) {
-    throw "OpenCover report was not generated under $ResultsDirectory."
+if ($generated.FullName -ne $openCoverReport) {
+    Copy-Item $generated.FullName $openCoverReport -Force
 }
 
 & dotnet "sonarscanner" "end" "/d:sonar.token=$SonarToken"
