@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="ApexPost.Admin.Client/ApexPost.Admin.Client.csproj" />
   <Project Path="ApexPost.Api/ApexPost.Api.csproj" />
   <Project Path="ApexPost.ApiClient/ApexPost.ApiClient.csproj" />
   <Project Path="ApexPost.Application/ApexPost.Application.csproj" Id="30d56e61-a3a1-4434-9fa0-76ba4b7f60c4" />
@@ -13,4 +14,5 @@
   <Project Path="ApexPost.Specs/ApexPost.Specs.csproj" />
   <Project Path="ApexPost.UnitTests/ApexPost.UnitTests.csproj" />
   <Project Path="ApexPost.Web/ApexPost.Web.csproj" />
+  <Project Path="Week7.Blazor.Client/Week7.Blazor.Client.csproj" />
 </Solution>

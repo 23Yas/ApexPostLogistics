@@ -1,0 +1,125 @@
+@page "/shipments/new"
+@attribute [Authorize(Roles = "Admin")]
+@inject ApexApiClient Api
+
+<PageTitle>New shipment - ApexPost Admin</PageTitle>
+
+<h1>New shipment</h1>
+
+<ErrorAlert Message="@errorMessage" Kind="danger" OnDismiss="() => errorMessage = string.Empty" />
+
+<div class="card" style="max-width: 720px;">
+    <div class="card-body">
+        <EditForm Model="model" OnValidSubmit="Create">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Tracking number</label>
+                    <InputText class="form-control" @bind-Value="model.TrackingNumber" placeholder="APX-12345678" />
+                    <div class="form-text">Format: APX- followed by 8 digits.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Weight (kg)</label>
+                    <InputNumber class="form-control" @bind-Value="model.WeightKg" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Price</label>
+                    <InputNumber class="form-control" @bind-Value="model.Price" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Recipient name</label>
+                    <InputText class="form-control" @bind-Value="model.RecipientName" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Recipient phone</label>
+                    <InputText class="form-control" @bind-Value="model.RecipientPhone" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Recipient city</label>
+                    <InputText class="form-control" @bind-Value="model.RecipientCity" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Recipient address</label>
+                    <InputText class="form-control" @bind-Value="model.RecipientAddress" />
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary" disabled="@isSaving">
+                    @(isSaving ? "Creating..." : "Create shipment")
+                </button>
+                <a class="btn btn-outline-secondary ms-2" href="shipments">Cancel</a>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private readonly ShipmentCreateModel model = new();
+    private bool isSaving;
+    private string errorMessage = string.Empty;
+
+    private async Task Create()
+    {
+        isSaving = true;
+        errorMessage = string.Empty;
+        try
+        {
+            var created = await Api.CreateShipmentAsync(new CreateShipmentRequest
+            {
+                TrackingNumber = model.TrackingNumber.Trim(),
+                WeightKg = model.WeightKg,
+                Price = model.Price,
+                RecipientName = model.RecipientName,
+                RecipientPhone = model.RecipientPhone,
+                RecipientAddress = model.RecipientAddress,
+                RecipientCity = model.RecipientCity
+            });
+            Navigation.NavigateTo($"/shipments/{created.TrackingNumber}");
+        }
+        catch (HttpRequestException ex)
+        {
+            // 400 validation, 401 expired token, 403 non-admin, 409 duplicate tracking number.
+            errorMessage = ApiErrorText.Format(ex);
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private sealed class ShipmentCreateModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Tracking number is required")]
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"^APX-\d{8}$", ErrorMessage = "Tracking number must match format APX-XXXXXXXX")]
+        public string TrackingNumber { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Weight is required")]
+        [System.ComponentModel.DataAnnotations.Range(0.1, 70, ErrorMessage = "Weight must be between 0.1 and 70 kg")]
+        public decimal WeightKg { get; set; } = 1m;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Recipient name is required")]
+        public string RecipientName { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Recipient phone is required")]
+        [System.ComponentModel.DataAnnotations.Phone(ErrorMessage = "Enter a valid phone number")]
+        public string RecipientPhone { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Recipient address is required")]
+        public string RecipientAddress { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Recipient city is required")]
+        public string RecipientCity { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Range(0, 100000, ErrorMessage = "Price must be between 0 and 100000")]
+        public decimal Price { get; set; }
+    }
+}

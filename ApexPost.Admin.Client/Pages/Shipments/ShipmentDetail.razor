@@ -1,0 +1,236 @@
+@page "/shipments/{TrackingNumber}"
+@attribute [Authorize(Roles = "Admin")]
+@inject ApexApiClient Api
+
+<PageTitle>@TrackingNumber - ApexPost Admin</PageTitle>
+
+@if (isLoading)
+{
+    <p>Loading shipment...</p>
+}
+else if (shipment is null)
+{
+    <div class="alert alert-warning">
+        Shipment <strong>@TrackingNumber</strong> was not found.
+        <a href="shipments" class="btn btn-sm btn-outline-secondary ms-2">Back to list</a>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Shipment @shipment.TrackingNumber</h1>
+        <div>
+            <a class="btn btn-outline-primary" href="shipments/@shipment.TrackingNumber/edit">Edit</a>
+            <button class="btn btn-outline-danger ms-2" @onclick="ConfirmDelete" disabled="@isDeleting">Delete</button>
+        </div>
+    </div>
+
+    <ErrorAlert Message="@errorMessage" Kind="danger" OnDismiss="() => errorMessage = string.Empty" />
+    <ErrorAlert Message="@successMessage" Kind="success" OnDismiss="() => successMessage = string.Empty" />
+
+    @if (confirmDelete)
+    {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between">
+            <span>Delete shipment @shipment.TrackingNumber? This is only allowed while the status is <strong>Created</strong>.</span>
+            <span>
+                <button class="btn btn-sm btn-danger" @onclick="Delete" disabled="@isDeleting">@(isDeleting ? "Deleting..." : "Yes, delete")</button>
+                <button class="btn btn-sm btn-outline-secondary ms-2" @onclick="() => confirmDelete = false">Cancel</button>
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header"><strong>Details</strong></div>
+                <table class="table mb-0">
+                    <tbody>
+                        <tr><th style="width: 40%">Tracking number</th><td>@shipment.TrackingNumber</td></tr>
+                        <tr><th>Status</th><td><span class="badge @StatusBadge(shipment.Status)">@shipment.Status</span></td></tr>
+                        <tr><th>Weight</th><td>@shipment.WeightKg.ToString("0.##") kg</td></tr>
+                        <tr><th>Price</th><td>@shipment.Price.ToString("C")</td></tr>
+                        <tr><th>Created (UTC)</th><td>@shipment.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header"><strong>Recipient</strong></div>
+                <table class="table mb-0">
+                    <tbody>
+                        <tr><th style="width: 40%">Name</th><td>@shipment.Recipient?.Name</td></tr>
+                        <tr><th>Phone</th><td>@shipment.Recipient?.Phone</td></tr>
+                        <tr><th>Address</th><td>@shipment.Recipient?.Address</td></tr>
+                        <tr><th>City</th><td>@shipment.Recipient?.City</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header"><strong>Latest scan</strong></div>
+        <div class="card-body">
+            @if (shipment.LatestScan is null)
+            {
+                <p class="text-muted mb-0">No scans recorded yet.</p>
+            }
+            else
+            {
+                <p class="mb-1"><span class="badge text-bg-info">@shipment.LatestScan.ScanType</span> @shipment.LatestScan.Location</p>
+                <p class="text-muted small mb-0">@shipment.LatestScan.ScannedAtUtc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")</p>
+            }
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong>Scan history</strong>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="LoadScans" disabled="@isLoadingScans">
+                @(isLoadingScans ? "Refreshing..." : "Refresh")
+            </button>
+        </div>
+        @if (isLoadingScans)
+        {
+            <div class="card-body"><p class="mb-0">Loading scans...</p></div>
+        }
+        else if (scans.Count == 0)
+        {
+            <div class="card-body"><p class="text-muted mb-0">No scans recorded for this shipment.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Scan type</th>
+                            <th>Courier</th>
+                            <th>Location</th>
+                            <th>Scanned (UTC)</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var scan in scans.OrderByDescending(s => s.ScannedAtUtc))
+                        {
+                            <tr @key="scan.Id">
+                                <td><span class="badge text-bg-secondary">@scan.ScanType</span></td>
+                                <td>@scan.CourierId</td>
+                                <td>@scan.Location</td>
+                                <td>@scan.ScannedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@scan.Notes</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>Route parameter: the APX-XXXXXXXX tracking number.</summary>
+    [Parameter] public string TrackingNumber { get; set; } = string.Empty;
+
+    private ShipmentResponseV2? shipment;
+    private List<ShipmentScanResponseDto> scans = [];
+    private bool isLoading = true;
+    private bool isLoadingScans;
+    private bool isDeleting;
+    private bool confirmDelete;
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadShipmentAsync();
+        await LoadScansAsync();
+    }
+
+    private async Task LoadShipmentAsync()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        try
+        {
+            shipment = await Api.GetShipmentAsync(TrackingNumber);
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ApiErrorText.Format(ex);
+            shipment = null;
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again.";
+            shipment = null;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadScansAsync()
+    {
+        if (shipment is null) return;
+        isLoadingScans = true;
+        try
+        {
+            scans = await Api.GetScansAsync(shipment.TrackingNumber);
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ApiErrorText.Format(ex);
+        }
+        finally
+        {
+            isLoadingScans = false;
+        }
+    }
+
+    private Task LoadScans() => LoadScansAsync();
+
+    private void ConfirmDelete()
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        confirmDelete = true;
+    }
+
+    private async Task Delete()
+    {
+        if (shipment is null) return;
+        isDeleting = true;
+        errorMessage = string.Empty;
+        try
+        {
+            await Api.DeleteShipmentAsync(shipment.TrackingNumber);
+            Navigation.NavigateTo("/shipments");
+        }
+        catch (HttpRequestException ex)
+        {
+            // 409 = shipment has progressed past "Created"; 404 = already gone.
+            errorMessage = ApiErrorText.Format(ex);
+            confirmDelete = false;
+            await LoadShipmentAsync();
+        }
+        finally
+        {
+            isDeleting = false;
+        }
+    }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "Delivered" => "text-bg-success",
+        "Failed" => "text-bg-danger",
+        "InTransit" or "OutForDelivery" => "text-bg-info",
+        "PickedUp" => "text-bg-primary",
+        _ => "text-bg-secondary"
+    };
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+}

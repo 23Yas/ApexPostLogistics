@@ -1,0 +1,281 @@
+@page "/products"
+@attribute [Authorize(Roles = "Admin")]
+@inject ApexApiClient Api
+
+<PageTitle>Products - ApexPost Admin</PageTitle>
+
+<h1>Product catalog</h1>
+
+<ErrorAlert Message="@errorMessage" Kind="danger" OnDismiss="() => errorMessage = string.Empty" />
+<ErrorAlert Message="@successMessage" Kind="success" OnDismiss="() => successMessage = string.Empty" />
+
+<div class="card p-3 mb-4">
+    <h5>@(isEditing ? "Update product" : "Add product")</h5>
+    <EditForm Model="product" OnValidSubmit="SaveProduct">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">SKU</label>
+                <InputText class="form-control" @bind-Value="product.Sku" disabled="@isEditing" />
+                @if (isEditing)
+                {
+                    <div class="form-text">SKU cannot be changed after creation.</div>
+                }
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Name</label>
+                <InputText class="form-control" @bind-Value="product.Name" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Category</label>
+                <InputSelect class="form-select" @bind-Value="product.Category">
+                    @foreach (var c in ProductCategories)
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Tax category</label>
+                <InputSelect class="form-select" @bind-Value="product.TaxCategory">
+                    @foreach (var t in TaxCategories)
+                    {
+                        <option value="@t">@t</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Price</label>
+                <InputNumber class="form-control" @bind-Value="product.Price" />
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button class="btn btn-primary" type="submit" disabled="@isSaving">
+                @(isSaving ? "Saving..." : isEditing ? "Update" : "Create")
+            </button>
+            <button class="btn btn-outline-secondary ms-2" type="button" @onclick="ResetForm">Clear</button>
+        </div>
+    </EditForm>
+</div>
+
+@if (isLoading)
+{
+    <p>Loading products...</p>
+}
+else if (products.Count == 0)
+{
+    <p class="text-muted">No products found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Tax</th>
+                    <th class="text-end">Price</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in products)
+                {
+                    <tr @key="item.Id">
+                        <td>@item.Sku</td>
+                        <td>@item.Name</td>
+                        <td>@item.Category</td>
+                        <td>@item.TaxCategory</td>
+                        <td class="text-end">@item.Price.ToString("N2")</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-warning" @onclick="() => EditProduct(item)">Edit</button>
+                            <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => RequestDelete(item)" disabled="@isSaving">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (pendingDelete is not null)
+{
+    <div class="alert alert-danger position-fixed bottom-0 start-50 translate-middle-x mb-4 shadow" style="z-index: 1050; max-width: 32rem;">
+        <div class="d-flex justify-content-between align-items-center">
+            <span>Delete product <strong>@pendingDelete.Sku</strong> (@pendingDelete.Name)?</span>
+            <span>
+                <button class="btn btn-sm btn-danger" @onclick="DeleteProduct" disabled="@isSaving">@(isSaving ? "Deleting..." : "Yes, delete")</button>
+                <button class="btn btn-sm btn-outline-secondary ms-2" @onclick="() => pendingDelete = null">Cancel</button>
+            </span>
+        </div>
+    </div>
+}
+
+@code {
+    // Mirrors ApexPost.Core.Domain ProductCategory / TaxCategory values.
+    private static readonly string[] ProductCategories = ["Packaging", "Stationery", "OfficeSupplies"];
+    private static readonly string[] TaxCategories = ["Standard", "Reduced", "Exempt"];
+
+    private List<ProductDto> products = [];
+    private ProductFormModel product = new() { Category = ProductCategories[0], TaxCategory = TaxCategories[0] };
+    private ProductDto? pendingDelete;
+    private bool isEditing;
+    private bool isLoading = true;
+    private bool isSaving;
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadProducts();
+
+    private async Task LoadProducts()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        try
+        {
+            products = await Api.GetProductsAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ApiErrorText.Format(ex);
+            products = [];
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again.";
+            products = [];
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SaveProduct()
+    {
+        isSaving = true;
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        try
+        {
+            var request = new SaveProductRequestDto
+            {
+                Sku = product.Sku.Trim(),
+                Name = product.Name,
+                Category = product.Category,
+                Price = product.Price,
+                TaxCategory = product.TaxCategory
+            };
+
+            if (isEditing)
+            {
+                await Api.UpdateProductAsync(product.Id, request);
+                successMessage = "Product updated.";
+            }
+            else
+            {
+                await Api.CreateProductAsync(request);
+                successMessage = "Product created.";
+            }
+
+            ResetForm();
+            await LoadProducts();
+        }
+        catch (HttpRequestException ex)
+        {
+            // 400 invalid category/price, 401 expired token, 403 non-admin, 409 duplicate SKU, 404 deleted concurrently.
+            errorMessage = ApiErrorText.Format(ex);
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void EditProduct(ProductDto selected)
+    {
+        product = new ProductFormModel
+        {
+            Id = selected.Id,
+            Sku = selected.Sku,
+            Name = selected.Name,
+            Category = selected.Category,
+            Price = selected.Price,
+            TaxCategory = selected.TaxCategory
+        };
+        isEditing = true;
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+        pendingDelete = null;
+    }
+
+    private void RequestDelete(ProductDto item)
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        pendingDelete = item;
+    }
+
+    private async Task DeleteProduct()
+    {
+        if (pendingDelete is null) return;
+        var target = pendingDelete;
+        isSaving = true;
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        try
+        {
+            var deleted = await Api.DeleteProductAsync(target.Id);
+            successMessage = deleted ? $"Product '{target.Sku}' deleted." : $"Product '{target.Sku}' was not found.";
+            if (isEditing && product.Id == target.Id) ResetForm();
+            pendingDelete = null;
+            await LoadProducts();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ApiErrorText.Format(ex);
+            pendingDelete = null;
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void ResetForm()
+    {
+        product = new ProductFormModel { Category = ProductCategories[0], TaxCategory = TaxCategories[0] };
+        isEditing = false;
+    }
+
+    private sealed class ProductFormModel
+    {
+        public Guid Id { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "SKU is required")]
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"^[A-Za-z0-9][A-Za-z0-9\-_]{2,49}$", ErrorMessage = "SKU must be 3-50 letters, numbers, hyphens or underscores")]
+        public string Sku { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Product name is required")]
+        [System.ComponentModel.DataAnnotations.StringLength(200, ErrorMessage = "Product name cannot exceed 200 characters")]
+        public string Name { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Category is required")]
+        public string Category { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Range(0, 100000, ErrorMessage = "Price must be between 0 and 100000")]
+        public decimal Price { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Tax category is required")]
+        public string TaxCategory { get; set; } = string.Empty;
+    }
+}
