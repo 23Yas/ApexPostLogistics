@@ -103,6 +103,21 @@ public sealed class ShipmentService
     }
 
     /// <summary>
+    /// Latest scan per tracking number for a batch of shipments in a single
+    /// repository call - used by the v2 list endpoint to avoid N+1 queries.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, ShipmentScan>> GetLatestScansAsync(
+        IReadOnlyCollection<string> trackingNumbers, CancellationToken cancellationToken = default)
+    {
+        if (trackingNumbers.Count == 0)
+        {
+            return new Dictionary<string, ShipmentScan>();
+        }
+
+        return await _shipmentRepository.GetLatestScansAsync(trackingNumbers, cancellationToken);
+    }
+
+    /// <summary>
     /// Idempotent bulk upload of offline scans. Each scan carries its client-generated ID;
     /// re-uploading the same ID is counted as a duplicate and never creates a second row.
     /// Every scan is validated for tracking-number match, timestamp sanity and status-transition

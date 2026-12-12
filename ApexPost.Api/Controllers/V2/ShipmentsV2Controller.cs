@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using ApexPost.Api.DTOs;
+using ApexPost.Api.Observability;
 using ApexPost.Api.DTOs.V2;
 using ApexPost.Core.Application.Services;
 using ApexPost.Core.Domain;
@@ -45,10 +46,17 @@ public class ShipmentsV2Controller : ControllerBase
         [FromQuery] string? city = null)
     {
         var shipments = await _shipmentService.GetPagedAsync(page, pageSize, status, city);
-        var v2Responses = new List<ShipmentResponseV2>();
+
+        // Single batched lookup for the latest scan of every shipment on the page
+        // (previously one query per shipment - N+1).
+        var latestScans = await _shipmentService.GetLatestScansAsync(
+            shipments.Select(s => s.TrackingReference).ToList());
+
+        var v2Responses = new List<ShipmentResponseV2>(shipments.Count);
         foreach (var s in shipments)
         {
-            v2Responses.Add(await MapToV2ResponseAsync(s));
+            latestScans.TryGetValue(s.TrackingReference, out var latestScan);
+            v2Responses.Add(MapToV2Response(s, latestScan));
         }
         return Ok(v2Responses);
     }
@@ -66,7 +74,8 @@ public class ShipmentsV2Controller : ControllerBase
     public async Task<IActionResult> GetShipment(string trackingNumber)
     {
         var shipment = await _shipmentService.GetShipmentAsync(trackingNumber);
-        return Ok(await MapToV2ResponseAsync(shipment));
+        var latestScan = await _shipmentService.GetLatestScanAsync(trackingNumber);
+        return Ok(MapToV2Response(shipment, latestScan));
     }
 
     /// <summary>
@@ -100,7 +109,8 @@ public class ShipmentsV2Controller : ControllerBase
         };
 
         var created = await _shipmentService.CreateAsync(shipment);
-        return CreatedAtAction(nameof(GetShipment), new { trackingNumber = created.TrackingReference }, await MapToV2ResponseAsync(created));
+        var createdScan = await _shipmentService.GetLatestScanAsync(created.TrackingReference);
+        return CreatedAtAction(nameof(GetShipment), new { trackingNumber = created.TrackingReference }, MapToV2Response(created, createdScan));
     }
 
     /// <summary>
@@ -136,7 +146,8 @@ public class ShipmentsV2Controller : ControllerBase
         };
 
         var updated = await _shipmentService.UpdateAsync(trackingNumber, shipment);
-        return Ok(await MapToV2ResponseAsync(updated));
+        var updatedScan = await _shipmentService.GetLatestScanAsync(updated.TrackingReference);
+        return Ok(MapToV2Response(updated, updatedScan));
     }
 
     /// <summary>
@@ -181,7 +192,8 @@ public class ShipmentsV2Controller : ControllerBase
         }
 
         var updated = await _shipmentService.UpdateStatusAsync(trackingNumber, request.Status);
-        return Ok(await MapToV2ResponseAsync(updated));
+        var statusScan = await _shipmentService.GetLatestScanAsync(updated.TrackingReference);
+        return Ok(MapToV2Response(updated, statusScan));
     }
 
     /// <summary>
@@ -232,7 +244,16 @@ public class ShipmentsV2Controller : ControllerBase
             Notes = dto.Notes
         }).ToList();
 
+        // Custom span + metrics: scans uploaded per batch, tagged only with the
+        // tracking number and the courier's operational id (no recipient PII).
+        using var uploadActivity = ApexPostTelemetry.Source
+            .StartActivity("scans.upload", System.Diagnostics.ActivityKind.Server);
+
         var outcome = await _shipmentService.UploadScansAsync(trackingNumber, scans);
+
+        ApexPostTelemetry.RecordScanUpload(
+            uploadActivity, trackingNumber, courierIdClaim,
+            request.Scans.Count, outcome.Accepted, outcome.DuplicatesSkipped, outcome.Rejected);
 
         return Ok(new ScanUploadResponse
         {
@@ -272,9 +293,8 @@ public class ShipmentsV2Controller : ControllerBase
         Notes = scan.Notes
     };
 
-    private async Task<ShipmentResponseV2> MapToV2ResponseAsync(Shipment shipment)
+    private static ShipmentResponseV2 MapToV2Response(Shipment shipment, ShipmentScan? latestScan)
     {
-        var latestScan = await _shipmentService.GetLatestScanAsync(shipment.TrackingReference);
         return new ShipmentResponseV2
         {
             Id = shipment.Id,

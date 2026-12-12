@@ -131,4 +131,28 @@ public sealed class ShipmentRepository : IShipmentRepository
             .OrderByDescending(s => s.ScannedAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyDictionary<string, ShipmentScan>> GetLatestScansAsync(
+        IReadOnlyCollection<string> trackingNumbers, CancellationToken cancellationToken = default)
+    {
+        if (trackingNumbers.Count == 0)
+        {
+            return new Dictionary<string, ShipmentScan>();
+        }
+
+        // One query for the whole page; ordering descending means the first scan
+        // seen per tracking number is the latest.
+        var scans = await _context.ShipmentScans
+            .AsNoTracking()
+            .Where(s => trackingNumbers.Contains(s.TrackingNumber))
+            .OrderByDescending(s => s.ScannedAtUtc)
+            .ToListAsync(cancellationToken);
+
+        var latest = new Dictionary<string, ShipmentScan>(StringComparer.OrdinalIgnoreCase);
+        foreach (var scan in scans)
+        {
+            latest.TryAdd(scan.TrackingNumber, scan);
+        }
+        return latest;
+    }
 }

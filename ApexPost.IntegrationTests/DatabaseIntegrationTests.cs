@@ -100,6 +100,72 @@ public sealed class DatabaseIntegrationTests : IClassFixture<CustomWebApplicatio
     }
 
     [Fact]
+    public async Task GetLatestScansAsync_ReturnsLatestScanPerShipment_InOneBatch()
+    {
+        // Regression coverage for the N+1 fix in ShipmentsV2Controller.GetShipments:
+        // the repository must return the newest scan per tracking number for a whole
+        // page in a single call, and omit tracking numbers that have no scans.
+        string trackingA;
+        string trackingB;
+        string trackingWithoutScans;
+
+        await using (var setup = _factory.CreateDbContext())
+        {
+            var trackings = await setup.Shipments
+                .OrderBy(s => s.CreatedAtUtc)
+                .Select(s => s.TrackingReference)
+                .Take(3)
+                .ToListAsync();
+            trackingA = trackings[0];
+            trackingB = trackings[1];
+            trackingWithoutScans = trackings[2];
+
+            var now = DateTimeOffset.UtcNow;
+            setup.ShipmentScans.AddRange(
+                new ShipmentScan
+                {
+                    TrackingNumber = trackingA,
+                    ScanType = ScanType.Pickup,
+                    CourierId = "courier-it",
+                    Location = "Old scan",
+                    ScannedAtUtc = now.AddHours(-2)
+                },
+                new ShipmentScan
+                {
+                    TrackingNumber = trackingA,
+                    ScanType = ScanType.InTransit,
+                    CourierId = "courier-it",
+                    Location = "New scan",
+                    ScannedAtUtc = now.AddHours(-1)
+                },
+                new ShipmentScan
+                {
+                    TrackingNumber = trackingB,
+                    ScanType = ScanType.Pickup,
+                    CourierId = "courier-it",
+                    Location = "Only scan",
+                    ScannedAtUtc = now.AddHours(-3)
+                });
+            await setup.SaveChangesAsync();
+        }
+
+        await using var context = _factory.CreateDbContext();
+        var repository = new ShipmentRepository(context);
+
+        var latest = await repository.GetLatestScansAsync(
+            new[] { trackingA, trackingB, trackingWithoutScans });
+
+        Assert.Equal(2, latest.Count);
+        Assert.Equal("New scan", latest[trackingA].Location);       // newest wins for A
+        Assert.Equal("Only scan", latest[trackingB].Location);
+        Assert.False(latest.ContainsKey(trackingWithoutScans));      // no scans -> absent
+
+        // Empty input short-circuits without touching the database.
+        var empty = await repository.GetLatestScansAsync(Array.Empty<string>());
+        Assert.Empty(empty);
+    }
+
+    [Fact]
     public async Task DailyBranchSalesProcedure_returns_zero_totals_for_a_day_without_sales()
     {
         await using var context = _factory.CreateDbContext();

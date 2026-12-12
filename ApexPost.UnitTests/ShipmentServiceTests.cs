@@ -290,4 +290,49 @@ public sealed class ShipmentServiceTests
 
         await Assert.ThrowsAsync<NotFoundException>(() => service.UploadScansAsync(Tracking, new[] { NewScan() }));
     }
+
+    [Fact]
+    public async Task GetLatestScansAsync_EmptyInput_ReturnsEmpty_WithoutRepositoryCall()
+    {
+        var repo = new Mock<IShipmentRepository>(MockBehavior.Strict);
+        var service = new ShipmentService(repo.Object);
+
+        var result = await service.GetLatestScansAsync(Array.Empty<string>());
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task GetLatestScansAsync_MultipleShipments_SingleRepositoryCall()
+    {
+        // Regression coverage for the N+1 fix in ShipmentsV2Controller.GetShipments:
+        // one page of shipments must cost ONE scan lookup, not one per shipment.
+        var trackingNumbers = new[] { "APX-00000001", "APX-00000002", "APX-00000003" };
+        var latest = new Dictionary<string, ShipmentScan>
+        {
+            ["APX-00000001"] = NewScan(ScanType.InTransit, "APX-00000001"),
+            ["APX-00000003"] = NewScan(ScanType.Delivered, "APX-00000003")
+        };
+
+        var repo = new Mock<IShipmentRepository>();
+        repo.Setup(r => r.GetLatestScansAsync(
+                It.Is<IReadOnlyCollection<string>>(c => c.Count == 3),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(latest);
+        var service = new ShipmentService(repo.Object);
+
+        var result = await service.GetLatestScansAsync(trackingNumbers);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal(ScanType.InTransit, result["APX-00000001"].ScanType);
+        Assert.Equal(ScanType.Delivered, result["APX-00000003"].ScanType);
+        // Shipments without scans are simply absent - the caller maps null.
+        Assert.False(result.ContainsKey("APX-00000002"));
+
+        // Exactly one repository call for the whole batch (no per-shipment lookups).
+        repo.Verify(r => r.GetLatestScansAsync(
+            It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Once);
+        repo.Verify(r => r.GetLatestScanAsync(
+            It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
 }
