@@ -5,7 +5,7 @@
 - Solution: `ApexPostLogistics.slnx`
 - SonarQube Community Edition local setup: `docker-compose.sonarqube.yml`
 - Scanner automation: `scripts/analyze-sonar.ps1`
-- Coverage: coverlet `XPlat Code Coverage` → Cobertura → ReportGenerator OpenCover (`coverage.opencover.xml`)
+- Coverage: coverlet `XPlat Code Coverage;Format=opencover` → OpenCover reports copied to `artifacts/sonar/opencover/*.opencover.xml` for `sonar.cs.opencover.reportsPaths`
 - .NET analyzers: `Microsoft.CodeAnalysis.NetAnalyzers` referenced by production/test projects
 - Package audit: `dotnet list ApexPostLogistics.slnx package --vulnerable --include-transitive`
 
