@@ -13,14 +13,29 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
+if ([System.IO.Path]::IsPathRooted($ResultsDirectory)) {
+    throw "ResultsDirectory must be relative to the repository root so Sonar can resolve coverage reports."
+}
+
+$testProjects = @(
+    @{ Project = "ApexPost.UnitTests/ApexPost.UnitTests.csproj"; Name = "unit" },
+    @{ Project = "ApexPost.IntegrationTests/ApexPost.IntegrationTests.csproj"; Name = "integration" },
+    @{ Project = "ApexPost.Specs/ApexPost.Specs.csproj"; Name = "specs" }
+)
+
 New-Item -ItemType Directory -Force -Path $ResultsDirectory | Out-Null
 $coverageDirectory = Join-Path $ResultsDirectory "coverage"
-New-Item -ItemType Directory -Force -Path $coverageDirectory | Out-Null
 $openCoverDirectory = Join-Path $ResultsDirectory "opencover"
-$openCoverReport = Join-Path $openCoverDirectory "OpenCover.xml"
+New-Item -ItemType Directory -Force -Path $coverageDirectory | Out-Null
+New-Item -ItemType Directory -Force -Path $openCoverDirectory | Out-Null
 
-# SonarScanner for .NET requires begin -> build -> test -> end. Coverage is
-# collected during the test step and converted to OpenCover before scanner end.
+$openCoverReportPaths = ($testProjects | ForEach-Object {
+    "$($ResultsDirectory -replace '\\','/')/opencover/$($_.Name).opencover.xml"
+}) -join ","
+
+# SonarScanner for .NET requires begin -> build -> test -> end. Coverage paths are
+# passed to begin; coverlet writes OpenCover during the test step and the reports
+# are copied to those deterministic paths before scanner end.
 $arguments = @(
     "sonarscanner", "begin",
     "/k:$ProjectKey",
@@ -28,7 +43,7 @@ $arguments = @(
     "/v:$ProjectVersion",
     "/d:sonar.host.url=$SonarHostUrl",
     "/d:sonar.token=$SonarToken",
-    "/d:sonar.cs.opencover.reportsPaths=$openCoverReport",
+    "/d:sonar.cs.opencover.reportsPaths=$openCoverReportPaths",
     "/d:sonar.exclusions=**/bin/**,**/obj/**,**/wwwroot/lib/**,**/Migrations/**,**/*.Designer.cs,**/Generated/**",
     "/d:sonar.coverage.exclusions=**/bin/**,**/obj/**,**/wwwroot/**"
 )
@@ -39,45 +54,20 @@ if ($LASTEXITCODE -ne 0) { throw "SonarScanner begin failed." }
 dotnet build ApexPostLogistics.slnx
 if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 
-foreach ($project in @(
-    "ApexPost.UnitTests/ApexPost.UnitTests.csproj",
-    "ApexPost.IntegrationTests/ApexPost.IntegrationTests.csproj",
-    "ApexPost.Specs/ApexPost.Specs.csproj"))
-{
-    dotnet test $project --no-build --collect:"XPlat Code Coverage" --results-directory $coverageDirectory
-    if ($LASTEXITCODE -ne 0) { throw "Tests failed for $project." }
-}
+foreach ($testProject in $testProjects) {
+    $projectCoverageDirectory = Join-Path $coverageDirectory $testProject.Name
+    New-Item -ItemType Directory -Force -Path $projectCoverageDirectory | Out-Null
 
-$reportGenerator = Get-Command reportgenerator -ErrorAction SilentlyContinue
-if (-not $reportGenerator) {
-    throw "Install the ReportGenerator global tool first: dotnet tool install --global dotnet-reportgenerator-globaltool"
-}
+    dotnet test $testProject.Project --no-build --collect:"XPlat Code Coverage;Format=opencover" --results-directory $projectCoverageDirectory
+    if ($LASTEXITCODE -ne 0) { throw "Tests failed for $($testProject.Project)." }
 
-$coberturaFiles = Get-ChildItem -Path $coverageDirectory -Recurse -Filter coverage.cobertura.xml |
-    ForEach-Object { $_.FullName }
+    $generated = Get-ChildItem -Path $projectCoverageDirectory -Recurse -Filter coverage.opencover.xml |
+        Select-Object -First 1
+    if (-not $generated) {
+        throw "OpenCover coverage report was not generated for $($testProject.Project)."
+    }
 
-if (-not $coberturaFiles) {
-    throw "No Cobertura coverage reports were found under $coverageDirectory."
-}
-
-Write-Host "Converting coverage to OpenCover for SonarQube..."
-& reportgenerator `
-    "-reports:$($coberturaFiles -join ';')" `
-    "-targetdir:$openCoverDirectory" `
-    "-reporttypes:OpenCover" `
-    "-assemblyfilters:+ApexPost.*"
-if ($LASTEXITCODE -ne 0) { throw "Coverage conversion failed." }
-
-$generated = Get-ChildItem -Path $ResultsDirectory -Recurse -Filter *.xml |
-    Where-Object { $_.Name -match 'OpenCover|opencover' } |
-    Select-Object -First 1
-
-if (-not $generated) {
-    throw "OpenCover report was not generated under $ResultsDirectory."
-}
-
-if ($generated.FullName -ne $openCoverReport) {
-    Copy-Item $generated.FullName $openCoverReport -Force
+    Copy-Item $generated.FullName (Join-Path $openCoverDirectory "$($testProject.Name).opencover.xml") -Force
 }
 
 & dotnet "sonarscanner" "end" "/d:sonar.token=$SonarToken"
