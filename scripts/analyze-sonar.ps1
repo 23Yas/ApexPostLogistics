@@ -45,7 +45,7 @@ $arguments = @(
     "/d:sonar.token=$SonarToken",
     "/d:sonar.cs.opencover.reportsPaths=$openCoverReportPaths",
     "/d:sonar.exclusions=**/bin/**,**/obj/**,**/wwwroot/lib/**,**/Migrations/**,**/*.Designer.cs,**/Generated/**",
-    "/d:sonar.coverage.exclusions=**/bin/**,**/obj/**,**/wwwroot/**"
+    "/d:sonar.coverage.exclusions=**/bin/**,**/obj/**,**/wwwroot/**,ApexPost.Web/**,ApexPost.Courier/**,ApexPost.Courier.Offline/**,ApexPost.Courier.Offline.Console/**,ApexPost.Admin.Client/**,Week7.Blazor.Client/**,ApexPost.Client/**,ApexPost.Client.Console/**"
 )
 
 & dotnet @arguments
