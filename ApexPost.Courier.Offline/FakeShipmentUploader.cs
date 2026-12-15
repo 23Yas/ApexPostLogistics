@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 
 namespace ApexPost.Courier.Offline;
@@ -14,8 +15,7 @@ public sealed class FakeShipmentUploader : IShipmentUploader
     public Task<UploadResult> UploadScanAsync(ShipmentScan scan, CancellationToken cancellationToken = default)
     {
         // Simulate API call with random success/failure for testing
-        var random = new Random();
-        var shouldSucceed = random.NextDouble() > 0.2; // 80% success rate
+        var shouldSucceed = RandomNumberGenerator.GetInt32(0, 100) >= 20; // 80% success rate
 
         if (shouldSucceed)
         {
