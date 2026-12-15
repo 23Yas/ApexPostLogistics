@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Serilog;
 using Serilog.Events;
@@ -115,6 +116,9 @@ builder.Services.AddHttpContextAccessor();
 // gateway) without code changes.
 var otlpEndpoint = builder.Configuration["OpenTelemetry:OtlpEndpoint"];
 builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService(
+        serviceName: "ApexPost.Api",
+        serviceVersion: typeof(Program).Assembly.GetName().Version?.ToString()))
     .WithTracing(tracing =>
     {
         tracing
