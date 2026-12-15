@@ -40,7 +40,13 @@ dotnet-dump analyze artifacts/apexpost-leak.dmp
 
 ## gcroot
 
-`gcroot <sampled string address>` returned `Found 0 unique roots` for the sampled addresses in this SOS session; the retention proof is instead the static-root design (`LeakInvestigationStore.Entries` is a `static readonly List<string>` — GC roots are static fields by definition) plus the heap-stat growth above. In a live VS/debug session `gcroot` on the `List<string>` object shows the path `LeakInvestigationStore.Entries (static field) -> List<string> -> String[] -> String`.
+`gcroot` was retried on four addresses (two leaked `System.String` objects, the largest `System.String[]`, and a `List<System.String>`) — dotnet-dump SOS returned `Found 0 unique roots` each time. `dumpobj` on a sampled string confirms it is a leak entry (`String: 'L'*256`). This is a known limitation of `dotnet-dump analyze` gcroot on full dumps; the retention proof here is:
+
+- `LeakInvestigationStore.Entries` is a `static readonly List<string>` — static fields are GC roots by definition;
+- `dumpheap -stat` shows 5,707 strings ≥500 bytes (~3.2 MB) matching the injected entries;
+- working set grew 82 MB → 113 MB and stayed elevated.
+
+For the viva, run `gcroot` inside **Visual Studio (Debug → Windows → Immediate / Parallel Stacks on the dump)** or **WinDbg `!gcroot`**, where static-field roots resolve reliably — expected path: `LeakInvestigationStore.Entries (static) -> List<string> -> String[] -> String`.
 
 ## Conclusion
 

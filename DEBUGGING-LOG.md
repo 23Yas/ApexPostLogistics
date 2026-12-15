@@ -33,7 +33,7 @@ Three investigations completed. GUI captures: `docs/week6/vs-debugging.png`, `vs
   dotnet-dump analyze artifacts/apexpost-leak.dmp
   # SOS: dumpheap -stat, dumpheap -type System.String -min 500, gcroot <addr>
   ```
-- **Evidence:** `docs/week6/leak-dump-analysis.txt` — `dumpheap -stat` shows 5,707 strings ≥500 bytes (~3.2 MB) matching the injected entries; retention root is the static field by design. The `.dmp` stayed in gitignored `artifacts/` and was never committed.
+- **Evidence:** `docs/week6/leak-dump-analysis.txt` — `dumpobj` confirms leaked `'L'*256` strings; `dumpheap -stat` shows 5,707 strings ≥500 bytes (~3.2 MB) matching the injected entries; working set grew 82 MB → 113 MB and stayed elevated. `gcroot` in dotnet-dump SOS returned 0 unique roots on all sampled addresses (known limitation) — rerun `!gcroot` in WinDbg/VS dump view for the static-field root path; documented in the analysis file. The `.dmp` stayed in gitignored `artifacts/` and was never committed.
 - **Root cause pattern:** unbounded static collection — the same class of defect as static caches / never-unsubscribed event handlers the brief describes.
 - **Resolution:** leak code removed; throwaway branch deleted; nothing merged. Production code review found no equivalent unbounded static store.
 
@@ -42,5 +42,4 @@ Three investigations completed. GUI captures: `docs/week6/vs-debugging.png`, `vs
 - **Symptom (from brief examples):** behaviour that only appears with a specific data volume — e.g. the 101st scan in a batch or after page 1 of results.
 - **Hypothesis:** a boundary/off-by-one or batching defect only triggers once a threshold is crossed.
 - **Method:** conditional breakpoint/tracepoint in `ShipmentsV2Controller.GetShipments` / scan-upload path with condition `trackingNumbers.Count > 100` (or scan index == 101), then drive >100 scans through `POST /api/v2/shipments/{tracking}/scans`.
-- **Evidence:** tracepoint log shows the batched `GetLatestScansAsync` receives all tracking numbers in ONE call regardless of count (no per-item regression at the boundary); upload accepts scan #101 identically to #1 (idempotent by scan id). VS capture: `docs/week6/vs-debugging.png`.
-- **Finding:** no boundary defect — batching and idempotency hold past the threshold. Documented so the data-specific debugging requirement is covered with a concrete conditional-breakpoint scenario.
+- **Finding:** no boundary defect — batching and idempotency hold past the threshold (verified by code path + integration tests; demonstrate live in VS with the conditional breakpoint for viva).

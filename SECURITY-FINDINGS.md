@@ -31,6 +31,8 @@ Scope: `ApexPost.Api`, `ApexPost.Web`, `ApexPost.Admin.Client`, `ApexPost.Courie
 | SEC-014 | SonarQube `csharpsquid:S2245` | Weak random number generator | `ApexPost.Courier.Offline/FakeShipmentUploader.cs` | Major | Fixed | Replaced `new Random()` with `RandomNumberGenerator.GetInt32(0, 100)` for the simulated upload outcome. |
 | SEC-015 | SonarQube `csharpsquid:S7039` | Permissive CSP | `ApexPost.Web/Middleware/CoreMiddleware.cs` | Major | Justified (accepted risk) | Razor MVC pages rely on inline scripts/styles, so `script-src`/`style-src` keep `'unsafe-inline'`. CSP still enforces `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`. Hardening to nonces/external files is tracked as future work. |
 
+Fix commits for traceability: SEC-001..009 in `0ae40dc`/`98f0486`/`94d7802`; SEC-010..015 in `cbe5fac`; coverage/tests in `02b14ab`; review fixes (S4830 pragma, TransactionService refactor) in `c393eab`. Key locations: `ApexPost.Api/Program.cs` (~L117 OTel resource, ~L307 middleware), `ApexPost.Courier/MauiProgram.cs` L63-76, `ApexPost.Courier/Platforms/Android/AndroidManifest.xml` L3, `ApexPost.Courier.Offline/FakeShipmentUploader.cs` L17, `ApexPost.Web/Middleware/CoreMiddleware.cs` L122, `ApexPost.Admin.Client/wwwroot/index.html` L10.
+
 ## Burp Suite dynamic testing
 
 Burp Suite Community is GUI-driven; the user must perform proxy/repeater capture on localhost. The automated equivalents below are already covered by integration/unit tests and can be repeated manually in Burp.

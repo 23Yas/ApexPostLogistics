@@ -19,4 +19,6 @@ API under test: `https://localhost:7145` (HTTP `http://localhost:5254` 307-redir
 
 Proxy history evidence: `burp-proxy-history.png`.
 
+> **Retake needed:** the auth/authz/injection screenshots must show the **Burp Repeater/Proxy UI** (request + response panes), not a plain browser tab. B-01…B-11 each need one Repeater capture.
+
 Automated equivalents for every row are covered by `ApexPost.IntegrationTests` (`BlazorApiIntegrationTests`, `ApiIntegrationTests`, `UploadScans` claim checks) and unit tests; Burp screenshots are the manual GUI evidence.
