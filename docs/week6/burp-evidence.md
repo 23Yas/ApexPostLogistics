@@ -15,7 +15,7 @@ API under test: `https://localhost:7145` (HTTP `http://localhost:5254` 307-redir
 | B-08 | Injection | XSS payload `<script>alert(1)</script>` in shipment/product fields | Stored as text; rendered escaped | Stored as text; Blazor/Razor HTML-encodes output | Pass | `burp-injection-tests.png` |
 | B-09 | Headers | Inspect API response headers | CSP, XCTO, XFO, Referrer-Policy; HSTS in non-Dev | All four headers present on API responses | Pass | `burp-headers.png` |
 | B-10 | Headers | Inspect Web login response/cookie | CSP, XCTO, XFO; cookie HttpOnly/SameSite/Secure | Headers + cookie flags verified | Pass | `burp-headers.png` |
-| B-11 | Re-test | Repeat B-04/B-06 after Week 6 fixes | Still 403 (no regression) | 403 confirmed on re-test | Pass | `burp-authz-tests.png` |
+| B-11 | Re-test of fix SEC-007 | After the product-write fix, courier token retries `POST /api/products` | Still 403 — fix holds, no regression | 403 confirmed on re-test after fix commit | Pass | `burp-authz-tests.png` (Repeater) |
 
 Proxy history evidence: `burp-proxy-history.png`.
 

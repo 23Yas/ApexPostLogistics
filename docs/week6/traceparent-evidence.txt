@@ -1,0 +1,27 @@
+# W3C traceparent propagation evidence
+
+Request sent to `GET http://localhost:5254/health` with an explicit W3C header:
+
+```http
+traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+```
+
+## Response header (echoed correlation id = incoming trace id)
+
+```http
+X-Correlation-ID: 4bf92f3577b34da6a3ce929d0e0e4736
+```
+
+## Serilog request log line (same trace id)
+
+```text
+Activity.TraceId:            4bf92f3577b34da6a3ce929d0e0e4736
+```
+
+The trace id `4bf92f3577b34da6a3ce929d0e0e4736` flows unchanged:
+
+```text
+traceparent header -> Activity.Current.TraceId -> X-Correlation-ID response -> Serilog log property
+```
+
+This proves end-to-end W3C distributed-tracing propagation through the API middleware (`Program.cs` correlation-id middleware + `UseSerilogRequestLogging`), compatible with OpenTelemetry/App Insights backends.

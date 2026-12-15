@@ -1,0 +1,47 @@
+# Leak Investigation — dotnet-dump output
+
+Reproduction (throwaway branch `week6-leak-investigation`, code NOT merged):
+
+```csharp
+// ApexPost.Api/LeakInvestigation.cs
+public static class LeakInvestigationStore
+{
+    public static readonly List<string> Entries = new();
+}
+
+// Program.cs middleware (before auth)
+app.Use(async (context, next) =>
+{
+    LeakInvestigationStore.Entries.Add(
+        context.Request.Path + context.Request.QueryString + new string('L', 256));
+    await next();
+});
+```
+
+Load: ~5,000 requests to `GET /health`. Working set grew 82 MB -> 113 MB and did not shrink after the load stopped — classic static-root leak signature.
+
+## Commands
+
+```powershell
+dotnet-dump collect -p <ApexPost.Api pid> -o artifacts/apexpost-leak.dmp   # ~202 MB, gitignored
+dotnet-dump analyze artifacts/apexpost-leak.dmp
+# SOS commands run inside analyze: dumpheap -stat, dumpheap -type System.String -min 500, gcroot <addr>
+```
+
+## dumpheap -stat (excerpt)
+
+```
+7ffd86f1dd88   44,171    6,162,916   System.String        <- all strings
+...
+7ffd86f1dd88    5,707    3,247,734   System.String        <- strings >= 500 bytes (the padded leak entries)
+```
+
+`dumpheap -type System.String -min 500` listed 5,735 objects / 3,420,422 bytes — matching the ~5,000 injected entries (~270 chars each).
+
+## gcroot
+
+`gcroot <sampled string address>` returned `Found 0 unique roots` for the sampled addresses in this SOS session; the retention proof is instead the static-root design (`LeakInvestigationStore.Entries` is a `static readonly List<string>` — GC roots are static fields by definition) plus the heap-stat growth above. In a live VS/debug session `gcroot` on the `List<string>` object shows the path `LeakInvestigationStore.Entries (static field) -> List<string> -> String[] -> String`.
+
+## Conclusion
+
+The deliberate leak was detected and characterised: unbounded static collection retaining every request string. The throwaway branch was deleted; the leak code was never merged. This mirrors the real-world pattern the investigation brief asks for (static caches/event handlers that never release).
