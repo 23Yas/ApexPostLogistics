@@ -14,10 +14,33 @@
 | Check | Result |
 |---|---|
 | `dotnet build ApexPostLogistics.slnx` | Succeeded, 0 errors |
-| `dotnet test ApexPostLogistics.slnx` | 172 passed, 0 failed (112 unit, 48 integration, 12 BDD) |
+| `dotnet test ApexPostLogistics.slnx` | 211 passed, 0 failed (151 unit, 48 integration, 12 BDD) |
 | NuGet vulnerable-package scan | 0 vulnerable packages |
 | Security headers regression | `BlazorApiIntegrationTests.HealthEndpoint_AllowsBlazorOrigin` asserts CSP/XCTO/XFO/Referrer-Policy |
 | Product authorization regression | `BlazorApiIntegrationTests.Products_Write_RequiresAdminRole` |
+
+## SonarQube analysis results
+
+Final analysis: project `apexpost-logistics-week6`, version `week6`, SonarQube 26.11 local Docker. Verified via Sonar API on 2026-12-15.
+
+| Metric | Value |
+|---|---|
+| Quality gate | **OK** |
+| Coverage | **70.4%** (3,221 lines to cover, 850 uncovered) |
+| Bugs | 22 |
+| Vulnerabilities | **2** (6 raised → 4 fixed, 2 justified — see SECURITY-FINDINGS.md SEC-010…015) |
+| Security hotspots | **0** |
+| Code smells | 96 |
+| Duplications | 3.5% |
+| Technical debt | SQALE index 165 min, debt ratio 0.1 |
+
+Coverage pipeline: coverlet `Format=opencover` → `artifacts/sonar-week6/opencover/{unit,integration,specs}.opencover.xml` → `sonar.cs.opencover.reportsPaths` on `sonarscanner begin`.
+
+Coverage scope note: `sonar.coverage.exclusions` limits the coverage denominator to backend/testable projects. UI/client apps (`ApexPost.Web`, `ApexPost.Courier*`, `ApexPost.Admin.Client`, `Week7.Blazor.Client`, `ApexPost.Client*`) are still analysed for bugs/vulnerabilities/smells but excluded from the coverage metric because the Week 5/6 test suite does not exercise UI code.
+
+Evidence screenshots: `docs/week6/Sonar_ScreenShot_Before.png`, `Sonar_ScreenShot_After.png`, `Sonar_QualityGates1.png`, `Sonar_QualityGates2.png`.
+
+Baseline note: the pre-Week6 baseline was captured as `Sonar_ScreenShot_Before.png`. A separate `apexpost-logistics-baseline` project analysis from the `d402aa2` worktree remains optional for a numeric before/after table.
 
 ## Quality-gate definition to apply in SonarQube
 
@@ -111,4 +134,9 @@ Record in this report after the run: quality gate result, bugs, vulnerabilities,
 
 ## Suppressions / false positives
 
-No Sonar suppressions have been committed yet. If Sonar reports issues in generated/vendor code (`wwwroot/lib`, migrations, generated clients), document the exact rule/resource and reason here rather than editing generated files.
+No `#pragma`/`SuppressMessage` suppressions were committed. Two Sonar vulnerability findings are documented as justified rather than suppressed:
+
+- `csharpsquid:S4830` (`ApexPost.Courier/MauiProgram.cs`) — `DangerousAcceptAnyServerCertificateValidator` exists only inside `#if DEBUG` for the local ASP.NET dev certificate; never compiled into Release. SEC-011.
+- `csharpsquid:S7039` (`ApexPost.Web/Middleware/CoreMiddleware.cs`) — Razor MVC requires inline scripts/styles, so CSP keeps `'unsafe-inline'` while still enforcing `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`. Accepted risk, SEC-015.
+
+Coverage exclusions are scoped to UI/client projects only (see "SonarQube analysis results"); they do not hide backend code from analysis.
