@@ -93,6 +93,79 @@ public sealed class TransactionService
 
     public async Task CompleteTransactionAsync(CounterTransaction transaction, CancellationToken cancellationToken = default)
     {
+        await DeductStockAsync(transaction, cancellationToken);
+
+        transaction.Status = TransactionStatus.Paid;
+        transaction.ClosedAtUtc = DateTimeOffset.UtcNow;
+        await _transactionRepository.UpdateAsync(transaction, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _notificationSink.PublishAsync(new DomainEvent
+        {
+            EventType = "TransactionCompleted",
+            BranchCode = transaction.BranchCode,
+            Message = $"Transaction {transaction.Id} completed."
+        }, cancellationToken);
+    }
+
+    public async Task VoidAsync(CounterTransaction transaction, Guid managerId, string reason, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new InvalidOperationException("A void requires a reason.");
+        }
+
+        if (transaction.Status == TransactionStatus.Voided || transaction.Status == TransactionStatus.Refunded)
+        {
+            throw new InvalidOperationException("This transaction has already been voided or refunded.");
+        }
+
+        await RestoreStockAsync(transaction, cancellationToken);
+
+        transaction.Status = TransactionStatus.Voided;
+        transaction.VoidReason = reason;
+        transaction.ClosedAtUtc = DateTimeOffset.UtcNow;
+        await _transactionRepository.UpdateAsync(transaction, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _notificationSink.PublishAsync(new DomainEvent
+        {
+            EventType = "TransactionVoided",
+            BranchCode = transaction.BranchCode,
+            Message = $"Transaction {transaction.Id} voided by {managerId}: {reason}"
+        }, cancellationToken);
+    }
+
+    public async Task RefundAsync(CounterTransaction transaction, Guid managerId, string reason, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new InvalidOperationException("A refund requires a reason.");
+        }
+
+        if (transaction.Status == TransactionStatus.Voided || transaction.Status == TransactionStatus.Refunded)
+        {
+            throw new InvalidOperationException("This transaction has already been voided or refunded.");
+        }
+
+        await RestoreStockAsync(transaction, cancellationToken);
+
+        transaction.Status = TransactionStatus.Refunded;
+        transaction.VoidReason = reason;
+        transaction.ClosedAtUtc = DateTimeOffset.UtcNow;
+        await _transactionRepository.UpdateAsync(transaction, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _notificationSink.PublishAsync(new DomainEvent
+        {
+            EventType = "TransactionRefunded",
+            BranchCode = transaction.BranchCode,
+            Message = $"Transaction {transaction.Id} refunded by {managerId}: {reason}"
+        }, cancellationToken);
+    }
+
+    private async Task DeductStockAsync(CounterTransaction transaction, CancellationToken cancellationToken)
+    {
         foreach (var line in transaction.LineItems)
         {
             if (line.ProductSku is null)
@@ -124,32 +197,10 @@ public sealed class TransactionService
                 }, cancellationToken);
             }
         }
-
-        transaction.Status = TransactionStatus.Paid;
-        transaction.ClosedAtUtc = DateTimeOffset.UtcNow;
-        await _transactionRepository.UpdateAsync(transaction, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-        await _notificationSink.PublishAsync(new DomainEvent
-        {
-            EventType = "TransactionCompleted",
-            BranchCode = transaction.BranchCode,
-            Message = $"Transaction {transaction.Id} completed."
-        }, cancellationToken);
     }
 
-    public async Task VoidAsync(CounterTransaction transaction, Guid managerId, string reason, CancellationToken cancellationToken = default)
+    private async Task RestoreStockAsync(CounterTransaction transaction, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(reason))
-        {
-            throw new InvalidOperationException("A void requires a reason.");
-        }
-
-        if (transaction.Status == TransactionStatus.Voided || transaction.Status == TransactionStatus.Refunded)
-        {
-            throw new InvalidOperationException("This transaction has already been voided or refunded.");
-        }
-
         foreach (var line in transaction.LineItems)
         {
             if (line.ProductSku is null)
@@ -164,59 +215,5 @@ public sealed class TransactionService
                 await _stockRepository.UpdateAsync(stock, cancellationToken);
             }
         }
-
-        transaction.Status = TransactionStatus.Voided;
-        transaction.VoidReason = reason;
-        transaction.ClosedAtUtc = DateTimeOffset.UtcNow;
-        await _transactionRepository.UpdateAsync(transaction, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-        await _notificationSink.PublishAsync(new DomainEvent
-        {
-            EventType = "TransactionVoided",
-            BranchCode = transaction.BranchCode,
-            Message = $"Transaction {transaction.Id} voided by {managerId}: {reason}"
-        }, cancellationToken);
-    }
-
-    public async Task RefundAsync(CounterTransaction transaction, Guid managerId, string reason, CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(reason))
-        {
-            throw new InvalidOperationException("A refund requires a reason.");
-        }
-
-        if (transaction.Status == TransactionStatus.Voided || transaction.Status == TransactionStatus.Refunded)
-        {
-            throw new InvalidOperationException("This transaction has already been voided or refunded.");
-        }
-
-        foreach (var line in transaction.LineItems)
-        {
-            if (line.ProductSku is null)
-            {
-                continue;
-            }
-
-            var stock = await _stockRepository.GetByBranchAndSkuAsync(transaction.BranchCode, line.ProductSku.Value, cancellationToken);
-            if (stock is not null)
-            {
-                stock.QuantityOnHand += line.Quantity;
-                await _stockRepository.UpdateAsync(stock, cancellationToken);
-            }
-        }
-
-        transaction.Status = TransactionStatus.Refunded;
-        transaction.VoidReason = reason;
-        transaction.ClosedAtUtc = DateTimeOffset.UtcNow;
-        await _transactionRepository.UpdateAsync(transaction, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-        await _notificationSink.PublishAsync(new DomainEvent
-        {
-            EventType = "TransactionRefunded",
-            BranchCode = transaction.BranchCode,
-            Message = $"Transaction {transaction.Id} refunded by {managerId}: {reason}"
-        }, cancellationToken);
     }
 }

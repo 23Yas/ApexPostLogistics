@@ -19,6 +19,7 @@
             <div class="col-md-4">
                 <label class="form-label">SKU</label>
                 <InputText class="form-control" @bind-Value="product.Sku" disabled="@isEditing" />
+                <ValidationMessage For="() => product.Sku" class="text-danger" />
                 @if (isEditing)
                 {
                     <div class="form-text">SKU cannot be changed after creation.</div>
@@ -27,6 +28,7 @@
             <div class="col-md-8">
                 <label class="form-label">Name</label>
                 <InputText class="form-control" @bind-Value="product.Name" />
+                <ValidationMessage For="() => product.Name" class="text-danger" />
             </div>
             <div class="col-md-4">
                 <label class="form-label">Category</label>
@@ -36,6 +38,7 @@
                         <option value="@c">@c</option>
                     }
                 </InputSelect>
+                <ValidationMessage For="() => product.Category" class="text-danger" />
             </div>
             <div class="col-md-4">
                 <label class="form-label">Tax category</label>
@@ -45,10 +48,12 @@
                         <option value="@t">@t</option>
                     }
                 </InputSelect>
+                <ValidationMessage For="() => product.TaxCategory" class="text-danger" />
             </div>
             <div class="col-md-4">
                 <label class="form-label">Price</label>
                 <InputNumber class="form-control" @bind-Value="product.Price" />
+                <ValidationMessage For="() => product.Price" class="text-danger" />
             </div>
         </div>
 
@@ -93,7 +98,8 @@ else
                         <td>@item.TaxCategory</td>
                         <td class="text-end">@item.Price.ToString("N2")</td>
                         <td class="text-end">
-                            <button class="btn btn-sm btn-outline-warning" @onclick="() => EditProduct(item)">Edit</button>
+                            <a class="btn btn-sm btn-outline-info" href="products/@item.Id">Details</a>
+                            <button class="btn btn-sm btn-outline-warning ms-1" @onclick="() => EditProduct(item)">Edit</button>
                             <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => RequestDelete(item)" disabled="@isSaving">Delete</button>
                         </td>
                     </tr>

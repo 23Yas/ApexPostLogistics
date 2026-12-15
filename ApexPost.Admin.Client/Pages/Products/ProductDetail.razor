@@ -1,0 +1,83 @@
+@page "/products/{Id:guid}"
+@attribute [Authorize(Roles = "Admin")]
+@inject ApexApiClient Api
+
+<PageTitle>Product detail - ApexPost Admin</PageTitle>
+
+<h1>Product detail</h1>
+
+<ErrorAlert Message="@errorMessage" Kind="danger" OnDismiss="() => errorMessage = string.Empty" />
+
+@if (isLoading)
+{
+    <p>Loading product...</p>
+}
+else if (product is null)
+{
+    <div class="alert alert-warning">
+        Product <strong>@Id</strong> was not found.
+        <a href="products" class="btn btn-sm btn-outline-secondary ms-2">Back to products</a>
+    </div>
+}
+else
+{
+    <div class="card" style="max-width: 640px;">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">SKU</dt>
+                <dd class="col-sm-8"><code>@product.Sku</code></dd>
+
+                <dt class="col-sm-4">Name</dt>
+                <dd class="col-sm-8">@product.Name</dd>
+
+                <dt class="col-sm-4">Category</dt>
+                <dd class="col-sm-8">@product.Category</dd>
+
+                <dt class="col-sm-4">Tax category</dt>
+                <dd class="col-sm-8">@product.TaxCategory</dd>
+
+                <dt class="col-sm-4">Price</dt>
+                <dd class="col-sm-8">@product.Price.ToString("N2")</dd>
+
+                <dt class="col-sm-4">Id</dt>
+                <dd class="col-sm-8"><code>@product.Id</code></dd>
+            </dl>
+        </div>
+        <div class="card-footer">
+            <a class="btn btn-outline-secondary" href="products">Back to products</a>
+            <span class="text-muted ms-2">Use the product list to edit or delete.</span>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private ProductDto? product;
+    private bool isLoading = true;
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        try
+        {
+            product = await Api.GetProductAsync(Id);
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ApiErrorText.Format(ex);
+            product = null;
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again.";
+            product = null;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

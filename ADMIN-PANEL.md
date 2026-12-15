@@ -52,6 +52,31 @@ must include the admin client's origin. The development defaults already include
 `http://localhost:5226` and `https://localhost:7194`. For other environments add
 the deployed origin to `Cors:AllowedOrigins` configuration — never `*`.
 
+## Design decisions
+
+- **Blazor WebAssembly, frontend-only** — the panel holds no business logic or
+  database access; every operation goes through `ApexPost.ApiClient` so the
+  API remains the single enforcement point for auth, validation and CORS.
+- **JWT in memory only** — WASM has no secure storage equivalent to MAUI's
+  `SecureStorage`, so the token lives in the auth state provider and is lost
+  on refresh. This is a deliberate trade-off: no token persistence means no
+  token theft from browser storage.
+- **Role check client *and* server** — the UI hides admin-only actions, but
+  the API independently enforces `[Authorize(Roles = "Admin")]`; the client
+  check is UX, not security.
+- **DataAnnotations + `ValidationMessage` per field** — field-level errors
+  appear inline next to the input (not only in `ValidationSummary`), matching
+  how the API returns ProblemDetails field errors.
+- **Read-only product detail page** (`/products/{id}`) — detail view is
+  separated from the inline edit form so list, detail and mutation stay
+  independently testable; edit/delete remain on the list to keep one
+  mutation surface.
+- **Signed-out redirect vs access-denied** — unauthenticated users are
+  redirected to `/login`; authenticated non-admin users see an explicit
+  "Administrator access required" page instead of a login loop.
+- **Bootstrap 5 via CDN with SRI** — no component-library dependency; the
+  stylesheet link carries an `integrity` hash (Sonar `Web:S5725`).
+
 ## Notes
 
 - The JWT is kept in memory only (WASM has no secure storage); refreshing the

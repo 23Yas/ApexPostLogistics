@@ -1,0 +1,33 @@
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthState
+
+@if (accessDenied)
+{
+    <div class="container mt-5">
+        <div class="alert alert-warning">
+            <h3>Administrator access required</h3>
+            <p>You are signed in, but this account does not have Administrator access.</p>
+            <a href="/" class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+}
+
+@code {
+    private bool accessDenied;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated == true)
+        {
+            // Authenticated but lacking the Admin role: show access-denied
+            // instead of looping back to the login page.
+            accessDenied = true;
+        }
+        else
+        {
+            // Signed-out users go straight to the login page.
+            Navigation.NavigateTo("/login", replace: true);
+        }
+    }
+}

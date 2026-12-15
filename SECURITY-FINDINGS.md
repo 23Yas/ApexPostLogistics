@@ -9,7 +9,7 @@ Scope: `ApexPost.Api`, `ApexPost.Web`, `ApexPost.Admin.Client`, `ApexPost.Courie
 | NuGet vulnerability audit | `dotnet list ApexPostLogistics.slnx package --vulnerable --include-transitive` | **0 vulnerable packages** after remediation |
 | .NET analyzers | `Microsoft.CodeAnalysis.NetAnalyzers` added to API/Application/Infrastructure/Web/test projects | Build warnings only; no analyzer errors |
 | Secret-pattern review | repository grep for connection strings, JWT keys, API keys, `Html.Raw`, `MarkupString`, `FromSqlRaw`, `ExecuteSqlRaw` | No committed production secrets; no unsafe raw-SQL or HTML rendering found |
-| Unit/integration regression tests | `dotnet test ApexPostLogistics.slnx` | **172 passed, 0 failed** (112 unit + 48 integration + 12 BDD) |
+| Unit/integration regression tests | `dotnet test ApexPostLogistics.slnx` | **211 passed, 0 failed** (151 unit + 48 integration + 12 BDD) |
 
 ## Findings table
 

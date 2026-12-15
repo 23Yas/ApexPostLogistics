@@ -112,7 +112,7 @@ Latest full-suite result: **172 passed, 0 failed** (112 unit + 48 integration + 
 
 See `DESIGN.md` for the entity-relationship diagram, delete behaviour and the requirement status, and `PERFORMANCE.md` for the index evidence.
 
-AI usage note: Devin (Cognition) assisted with Week 6 implementation, security review, observability setup, test creation and documentation. All code was reviewed and verified locally with `dotnet build`, `dotnet test` and the NuGet vulnerability scan.
+AI usage note: Devin (Cognition) and Claude (Anthropic) assisted with Week 6 implementation, security review, observability setup, test creation and documentation. All code was reviewed and verified locally with `dotnet build`, `dotnet test` and the NuGet vulnerability scan.
 
 ## Admin panel (Week 6)
 

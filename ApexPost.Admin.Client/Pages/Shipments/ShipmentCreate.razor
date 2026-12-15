@@ -18,31 +18,38 @@
                 <div class="col-md-6">
                     <label class="form-label">Tracking number</label>
                     <InputText class="form-control" @bind-Value="model.TrackingNumber" placeholder="APX-12345678" />
+                    <ValidationMessage For="() => model.TrackingNumber" class="text-danger" />
                     <div class="form-text">Format: APX- followed by 8 digits.</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Weight (kg)</label>
                     <InputNumber class="form-control" @bind-Value="model.WeightKg" />
+                    <ValidationMessage For="() => model.WeightKg" class="text-danger" />
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Price</label>
                     <InputNumber class="form-control" @bind-Value="model.Price" />
+                    <ValidationMessage For="() => model.Price" class="text-danger" />
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Recipient name</label>
                     <InputText class="form-control" @bind-Value="model.RecipientName" />
+                    <ValidationMessage For="() => model.RecipientName" class="text-danger" />
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Recipient phone</label>
                     <InputText class="form-control" @bind-Value="model.RecipientPhone" />
+                    <ValidationMessage For="() => model.RecipientPhone" class="text-danger" />
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Recipient city</label>
                     <InputText class="form-control" @bind-Value="model.RecipientCity" />
+                    <ValidationMessage For="() => model.RecipientCity" class="text-danger" />
                 </div>
                 <div class="col-12">
                     <label class="form-label">Recipient address</label>
                     <InputText class="form-control" @bind-Value="model.RecipientAddress" />
+                    <ValidationMessage For="() => model.RecipientAddress" class="text-danger" />
                 </div>
             </div>
 

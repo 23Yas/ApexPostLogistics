@@ -63,12 +63,15 @@ public static class MauiProgram
 #if DEBUG
 		// Development-only: trust the local ASP.NET dev certificate so the
 		// Android emulator / Windows desktop can call https://localhost.
-		// Never compiled into Release builds.
+		// Never compiled into Release builds. S4830 suppressed: intentional
+		// dev-only bypass, documented in SECURITY-FINDINGS.md (SEC-011).
+		#pragma warning disable S4830
 		builder.Services.AddHttpClient<ApexApiClient>()
 			.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
 			{
 				ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
 			});
+		#pragma warning restore S4830
 #endif
 
 		builder.Services.AddTransient<IShipmentUploader, ApiShipmentUploader>();
