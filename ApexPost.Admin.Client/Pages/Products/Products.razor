@@ -6,6 +6,10 @@
 
 <h1>Product catalog</h1>
 
+<div class="mb-3" style="max-width: 24rem;">
+    <input class="form-control" placeholder="Search by SKU or name..." @bind="search" @bind:event="oninput" />
+</div>
+
 <ErrorAlert Message="@errorMessage" Kind="danger" OnDismiss="() => errorMessage = string.Empty" />
 <ErrorAlert Message="@successMessage" Kind="success" OnDismiss="() => successMessage = string.Empty" />
 
@@ -89,7 +93,7 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in products)
+                @foreach (var item in FilteredProducts)
                 {
                     <tr @key="item.Id">
                         <td>@item.Sku</td>
@@ -126,6 +130,13 @@ else
     // Mirrors ApexPost.Core.Domain ProductCategory / TaxCategory values.
     private static readonly string[] ProductCategories = ["Packaging", "Stationery", "OfficeSupplies"];
     private static readonly string[] TaxCategories = ["Standard", "Reduced", "Exempt"];
+
+    private string search = string.Empty;
+    private IEnumerable<ProductDto> FilteredProducts =>
+        string.IsNullOrWhiteSpace(search)
+            ? products
+            : products.Where(p => p.Sku.Contains(search, StringComparison.OrdinalIgnoreCase)
+                               || p.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
 
     private List<ProductDto> products = [];
     private ProductFormModel product = new() { Category = ProductCategories[0], TaxCategory = TaxCategories[0] };

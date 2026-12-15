@@ -26,8 +26,9 @@
         }
         else
         {
-            // Signed-out users go straight to the login page.
-            Navigation.NavigateTo("/login", replace: true);
+            // Signed-out users go straight to the login page, remembering where they were.
+            var returnUrl = Navigation.ToBaseRelativePath(Navigation.Uri);
+            Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString(returnUrl)}", replace: true);
         }
     }
 }

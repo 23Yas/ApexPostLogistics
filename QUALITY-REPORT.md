@@ -25,7 +25,7 @@ Both analyses ran on project `apexpost-logistics-week6` (SonarQube 26.11 local D
 
 | Metric | Baseline (`d402aa2`) | Week 6 (final) | Change |
 |---|---|---|---|
-| Quality gate | — | **OK** | — |
+| Quality gate | n/a (baseline predates gate conditions) | **OK** | — |
 | Coverage | 63.6% (2,604 lines, 863 uncovered) | **70.6%** (3,219 lines, 842 uncovered) | +7.0 pts |
 | Bugs | 22 | 22 | = |
 | Vulnerabilities | **5** | **1** | **−4** |
@@ -71,6 +71,7 @@ Evidence screenshots: `docs/week6/Sonar_ScreenShot_Before.png`, `Sonar_ScreenSho
 - **Bugs stayed 22** — Week 6 fixed security/quality issues, not the pre-existing bug backlog; the reliability rating stays C because those legacy bugs remain. New code introduced 0 new bugs (gate condition `new_software_quality_reliability_rating` = A/OK).
 - **Code smells rose 81 → 96** — ~2,700 new NCLOC (admin panel, observability, tests) was analysed; several new smells came with that code. Mitigations: N+1 removed, `TransactionService` complexity refactored, Void/Refund duplication removed, duplications *fell* 4.3% → 3.1%.
 - **Reliability rating C** — driven by the 22 legacy bugs on overall code; new-code rating is A (gate OK).
+- **Cognitive complexity** — Sonar's S3776 did not flag `TransactionService` methods (below the rule threshold), so there is no scanner before/after number; the refactor is evidenced by reduced nesting (loop+3 branches → helper calls) and the duplication drop 4.3% → 3.1%.
 - **Coverage scope (UI exclusions)** — `sonar.coverage.exclusions` excludes UI/client apps (`ApexPost.Web`, `ApexPost.Courier*`, `ApexPost.Admin.Client`, `Week7.Blazor.Client`, `ApexPost.Client*`) from the *coverage denominator only*; they are still analysed for bugs/vulnerabilities/smells. Justification: the automated suite (xUnit + integration + BDD) exercises the backend/API; MAUI/Blazor/Web UI has no unit-test harness in this codebase, so including it would measure untestable UI markup rather than backend quality. This is a scoping decision, documented openly — not hidden.
 
 ## Quality-gate definition to apply in SonarQube

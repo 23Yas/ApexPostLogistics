@@ -23,6 +23,7 @@ public static class ApiJson
 [JsonSerializable(typeof(ShipmentScanDto))]
 [JsonSerializable(typeof(ShipmentScanResponseDto))]
 [JsonSerializable(typeof(ProblemDetailsDto))]
+[JsonSerializable(typeof(Dictionary<string, string[]>))]
 [JsonSerializable(typeof(LoginRequestDto))]
 [JsonSerializable(typeof(LoginResponseDto))]
 [JsonSerializable(typeof(ProductDto))]
@@ -107,6 +108,9 @@ public sealed class ProblemDetailsDto
     public string? Title { get; set; }
     public int? Status { get; set; }
     public string? Detail { get; set; }
+
+    /// <summary>Field-level validation errors from ValidationProblemDetails (RFC 7807 `errors`).</summary>
+    public Dictionary<string, string[]>? Errors { get; set; }
 }
 
 /// <summary>Staff credentials submitted to POST api/auth/login.</summary>
@@ -343,12 +347,17 @@ public sealed class ApexApiClient
             }
         }
         string? detail = null;
+        var fieldErrors = "";
         try
         {
             var problem = JsonSerializer.Deserialize<ProblemDetailsDto>(await response.Content.ReadAsStringAsync(ct), ApiJson.Context.ProblemDetailsDto);
             detail = problem?.Detail ?? problem?.Title;
+            if (problem?.Errors is { Count: > 0 })
+            {
+                fieldErrors = " [" + string.Join("; ", problem.Errors.Select(kv => $"{kv.Key}: {string.Join(", ", kv.Value)}")) + "]";
+            }
         }
         catch { /* malformed body - fall through */ }
-        throw new HttpRequestException($"API error {(int)response.StatusCode}: {detail ?? response.ReasonPhrase}", null, response.StatusCode);
+        throw new HttpRequestException($"API error {(int)response.StatusCode}: {detail ?? response.ReasonPhrase}{fieldErrors}", null, response.StatusCode);
     }
 }
