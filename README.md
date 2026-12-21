@@ -180,4 +180,4 @@ dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0 -t:Run   # Windows
 dotnet build ApexPost.Branch -f net10.0-android                        # Android (deploy to emulator/device)
 ```
 
-Sign in with a seeded staff account, e.g. `ava.reed@apexpost.local` / `ApexPostClerk123!` (clerk) or `ella.north@apexpost.local` / `ApexPostAdmin123!` (admin — required for create/edit/delete). See `ApexPost.Branch
+Sign in with a seeded staff account, e.g. `ava.reed@apexpost.local` / `ApexPostClerk123!` (clerk) or `ella.north@apexpost.local` / `ApexPostAdmin123!` (admin — required for create/edit/delete). See `ApexPost.Branch/MAUI-DESIGN.md` for design notes.
