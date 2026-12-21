@@ -57,3 +57,6 @@ A MAUI control is inflated from XAML into a cross-platform control; its **handle
 
 ## AI usage note
 Built with Devin (Cognition). AI generated the MAUI project scaffold integration, all Views/ViewModels/services/controls, handler customisations, docs; the human supplied the assignment brief and verified requirements. All code was written and reviewed in this repo; API contract details were read from the actual controllers/DTOs.
+
+## Platform note — Android emulator
+The Android emulator is not available/working on this development device, so Android screenshots could not be captured. The app builds cleanly for `net10.0-android` and uses `http://10.0.2.2:5254/` as its base address (documented above); all Android-specific code paths (handler customisation, platform base address) compile for the Android target. Windows screenshots in `docs/week7-8/` were captured against the live API.

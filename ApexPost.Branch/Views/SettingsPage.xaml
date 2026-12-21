@@ -12,11 +12,11 @@
                 <Border Style="{StaticResource CardFrame}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Account" Style="{StaticResource SectionLabel}" />
-                        <Grid ColumnDefinitions="110,*">
+                        <Grid ColumnDefinitions="110,*,*,*">
                             <Label Grid.Column="0" Text="Signed in as" Style="{StaticResource FieldLabel}" Margin="0" />
                             <Label Grid.Column="1" Text="{Binding UserEmail}" />
-                            <Label Grid.Row="1" Grid.Column="0" Text="Role" Style="{StaticResource FieldLabel}" Margin="0" />
-                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding UserRole}" />
+                            <Label Grid.Row="1" Grid.Column="2" Text="Role" Style="{StaticResource FieldLabel}" Margin="0" />
+                            <Label Grid.Row="1" Grid.Column="3" Text="{Binding UserRole}" />
                         </Grid>
                     </VerticalStackLayout>
                 </Border>

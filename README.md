@@ -181,3 +181,5 @@ dotnet build ApexPost.Branch -f net10.0-android                        # Android
 ```
 
 Sign in with a seeded staff account, e.g. `ava.reed@apexpost.local` / `ApexPostClerk123!` (clerk) or `ella.north@apexpost.local` / `ApexPostAdmin123!` (admin — required for create/edit/delete). See `ApexPost.Branch/MAUI-DESIGN.md` for design notes.
+
+> **Note:** the Android emulator does not run on this development device, so Android screenshots are pending. The Android build (`net10.0-android`) compiles cleanly; run it on an emulator/device with the API's `http` profile (`http://10.0.2.2:5254/`).
