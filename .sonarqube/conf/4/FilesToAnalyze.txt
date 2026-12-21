@@ -1,0 +1,14 @@
+﻿E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Interfaces\IExtraContracts.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Interfaces\IRepositories.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Interfaces\IShipmentRepository.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Models\DashboardModels.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\BusinessRules.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\CheckoutService.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\CounterService.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\IdentityVerificationService.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\PasswordHasher.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\PricingService.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\ReportsService.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\ShipmentService.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\StaffService.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Application\Application\Services\TransactionService.cs

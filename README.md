@@ -161,3 +161,23 @@ This reads `contracts/v2.json` (configured in `nswag.json`) and rewrites `ApexPo
 ### OpenAPI vs. Swagger UI
 
 The **OpenAPI specification** is the machine-readable contract (`/openapi/v1.json`, `/openapi/v2.json`) — it describes endpoints, request/response schemas and status codes, and is what SDK generators consume. The **built-in .NET generator** (`AddOpenApi()` / `MapOpenApi()`) produces that document automatically from the code (XML comments, attributes). **Swagger UI** is only the interactive documentation *viewer* at `/swagger` that renders the OpenAPI document and offers "Try it out". Swagger UI adds no specification of its own — it just displays what the generator produced. Only one generator runs: we use the built-in .NET OpenAPI generator; Swashbuckle is used for Swagger UI hosting only, not a second spec generator.
+## ApexPost Branch App (Weeks 7–8)
+
+`ApexPost.Branch` is a .NET MAUI app (Android + Windows) for branch staff.
+
+### Run the API
+```
+dotnet run --project ApexPost.Api --launch-profile https   # https://localhost:7145 (+ http://localhost:5254)
+```
+
+### Base addresses (one place: `Services/ApiBaseAddress` + `Platforms/*/ApiBaseAddress.*.cs`)
+- Windows: `https://localhost:7145/`
+- Android emulator: `http://10.0.2.2:5254/` (emulator reaches the PC via 10.0.2.2; use the API `http` launch profile in Development — it does not trust the dev certificate)
+
+### Run the app
+```
+dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0 -t:Run   # Windows
+dotnet build ApexPost.Branch -f net10.0-android                        # Android (deploy to emulator/device)
+```
+
+Sign in with a seeded staff account, e.g. `ava.reed@apexpost.local` / `ApexPostClerk123!` (clerk) or `ella.north@apexpost.local` / `ApexPostAdmin123!` (admin — required for create/edit/delete). See `ApexPost.Branch

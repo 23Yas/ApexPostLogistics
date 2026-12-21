@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             x:Class="ApexPost.Branch.Views.SignInPage"
+             Title="Sign In">
+    <ScrollView>
+        <VerticalStackLayout VerticalOptions="Center" Spacing="14" Padding="32">
+            <Label Text="ApexPost" Style="{StaticResource HeadingLabel}" HorizontalTextAlignment="Center" />
+            <Label Text="Branch App" Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+
+            <Border Background="{DynamicResource CardBackgroundBrush}"
+                    Stroke="{DynamicResource CardBorderBrush}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="20">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Email" Style="{StaticResource FieldLabel}" />
+                    <Entry Placeholder="you@apexpost.local" Keyboard="Email" ReturnType="Next" Text="{Binding Email}" />
+                    <Label Text="Password" Style="{StaticResource FieldLabel}" />
+                    <Entry Placeholder="Password" IsPassword="True" ReturnType="Done" Text="{Binding Password}" />
+                    <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}"
+                           IsVisible="{Binding ErrorMessage, Converter={conv:HasText}}" />
+                    <Button Text="Sign In" Command="{Binding SignInCommand}" Margin="0,14,0,0" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

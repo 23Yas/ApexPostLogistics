@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Controls.BottomNavBar">
+    <Border Background="{DynamicResource CardBackgroundBrush}"
+            Stroke="{DynamicResource CardBorderBrush}"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 24"
+            Padding="6"
+            HorizontalOptions="Center"
+            VerticalOptions="End"
+            Margin="0,0,0,12">
+        <HorizontalStackLayout Spacing="4">
+            <Button x:Name="DashboardButton" Style="{StaticResource GhostButton}"
+                    Text="Dashboard" FontSize="12" Padding="12,8"
+                    Clicked="OnNavClicked" />
+            <Button x:Name="ShipmentsButton" Style="{StaticResource GhostButton}"
+                    Text="Shipments" FontSize="12" Padding="12,8"
+                    Clicked="OnNavClicked" />
+            <Button x:Name="SettingsButton" Style="{StaticResource GhostButton}"
+                    Text="Settings" FontSize="12" Padding="12,8"
+                    Clicked="OnNavClicked" />
+        </HorizontalStackLayout>
+    </Border>
+</ContentView>

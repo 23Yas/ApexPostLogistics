@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:ApexPost.Branch.Views"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             x:Class="ApexPost.Branch.Views.ShipmentsPage"
+             Title="Shipments">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" BackgroundColor="{DynamicResource PageBackground}">
+
+        <!-- Search row -->
+        <Entry Grid.Row="0"
+               Placeholder="Search tracking no., recipient or city"
+               Text="{Binding SearchText}"
+               ReturnType="Search"
+               Margin="16,16,16,8" />
+
+        <!-- Status filter chips (wrap on narrow screens) + error -->
+        <VerticalStackLayout Grid.Row="1" Spacing="0">
+            <FlexLayout BindableLayout.ItemsSource="{Binding Statuses}"
+                       Wrap="Wrap" JustifyContent="Start"
+                       Margin="16,0,16,8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Button Text="{Binding}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type views:ShipmentsPage}}, Path=BindingContext.SelectStatusCommand}"
+                                CommandParameter="{Binding}"
+                                Style="{StaticResource GhostButton}"
+                                FontSize="12" Padding="12,6" Margin="0,0,8,8" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}"
+                   Margin="16,0,16,8"
+                   IsVisible="{Binding ErrorMessage, Converter={conv:HasText}}" />
+        </VerticalStackLayout>
+
+        <!-- Shipment list -->
+        <Grid Grid.Row="2">
+            <CollectionView ItemsSource="{Binding Items}"
+                            SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardFrame}" Margin="16,0,16,10">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="{Binding TrackingNumber}"
+                                           FontFamily="OpenSansSemibold" FontSize="15" />
+                                    <Label Text="{Binding RecipientName}"
+                                           Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding RecipientCity}"
+                                           Style="{StaticResource CaptionLabel}" />
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding WeightKg, StringFormat='{}{0:0.##} kg'}"
+                                               Style="{StaticResource CaptionLabel}" />
+                                        <Label Text="{Binding Price, StringFormat='£{0:0.00}'}"
+                                               Style="{StaticResource CaptionLabel}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                                <controls:StatusBadge Grid.Column="1"
+                                                      Grid.RowSpan="3"
+                                                      Status="{Binding Status}"
+                                                      VerticalOptions="Start" />
+                                <Button Grid.Row="2" Grid.Column="0"
+                                        Text="Open"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type views:ShipmentsPage}}, Path=BindingContext.OpenDetailsCommand}"
+                                        CommandParameter="{Binding}"
+                                        Style="{StaticResource GhostButton}"
+                                        FontSize="12" Padding="12,6"
+                                        HorizontalOptions="Start" Margin="0,8,0,0" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="40,60" Spacing="8">
+                        <Label Text="No shipments found" Style="{StaticResource SectionLabel}"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="Try a different search or filter."
+                               Style="{StaticResource CaptionLabel}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+            <!-- Floating new-shipment button -->
+            <Button Text="+ New"
+                    Command="{Binding NewShipmentCommand}"
+                    Style="{StaticResource PrimaryButton}"
+                    HorizontalOptions="End" VerticalOptions="End"
+                    Margin="0,0,16,16" />
+        </Grid>
+
+        <!-- Paging -->
+        <HorizontalStackLayout Grid.Row="3" Padding="16,8" Spacing="12">
+            <Label Text="{Binding PageInfo}" Style="{StaticResource CaptionLabel}"
+                   VerticalOptions="Center" />
+            <Button Text="Previous" Command="{Binding PreviousPageCommand}"
+                    Style="{StaticResource GhostButton}" FontSize="12" Padding="12,6" />
+            <Button Text="Next" Command="{Binding NextPageCommand}"
+                    Style="{StaticResource GhostButton}" FontSize="12" Padding="12,6" />
+        </HorizontalStackLayout>
+
+        <ActivityIndicator Grid.Row="4"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" />
+
+        <controls:BottomNavBar Grid.Row="4"
+                               ActiveRoute="shipments"
+                               VerticalOptions="End" />
+    </Grid>
+</ContentPage>

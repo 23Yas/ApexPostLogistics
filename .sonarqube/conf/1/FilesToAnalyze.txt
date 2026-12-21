@@ -1,0 +1,4 @@
+﻿E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Core\Domain\DomainExceptions.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Core\Domain\Models.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Core\Domain\NewEntities.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Core\Domain\ShipmentScan.cs
