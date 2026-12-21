@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             x:Class="ApexPost.Branch.Views.ShipmentFormPage"
+             Title="{Binding Title}">
+    <Grid RowDefinitions="*,Auto" BackgroundColor="{DynamicResource PageBackground}">
+        <ScrollView Grid.Row="0" Padding="16">
+            <Border Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="0">
+
+                    <Label Text="{Binding ErrorMessage}"
+                           Style="{StaticResource ErrorLabel}"
+                           IsVisible="{Binding ErrorMessage, Converter={conv:HasText}}" />
+
+                    <Label Text="Tracking number" Style="{StaticResource FieldLabel}" />
+                    <Entry Placeholder="APX-12345678"
+                           Keyboard="Url"
+                           Text="{Binding TrackingNumber}"
+                           IsEnabled="{Binding IsCreate}" />
+                    <Label Text="{Binding TrackingNumberError}"
+                           Style="{StaticResource ErrorLabel}"
+                           IsVisible="{Binding TrackingNumberError, Converter={conv:HasText}}" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Weight (kg)" Style="{StaticResource FieldLabel}" />
+                            <Entry Placeholder="0.00" Keyboard="Numeric"
+                                   Text="{Binding WeightKg}" />
+                            <Label Text="{Binding WeightKgError}"
+                                   Style="{StaticResource ErrorLabel}"
+                                   IsVisible="{Binding WeightKgError, Converter={conv:HasText}}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Price (£)" Style="{StaticResource FieldLabel}" />
+                            <Entry Placeholder="0.00" Keyboard="Numeric"
+                                   Text="{Binding Price}" />
+                            <Label Text="{Binding PriceError}"
+                                   Style="{StaticResource ErrorLabel}"
+                                   IsVisible="{Binding PriceError, Converter={conv:HasText}}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="Recipient name" Style="{StaticResource FieldLabel}" />
+                    <Entry Placeholder="Full name" Text="{Binding RecipientName}" />
+                    <Label Text="{Binding RecipientNameError}"
+                           Style="{StaticResource ErrorLabel}"
+                           IsVisible="{Binding RecipientNameError, Converter={conv:HasText}}" />
+
+                    <Label Text="Recipient phone" Style="{StaticResource FieldLabel}" />
+                    <Entry Placeholder="+44 ..." Keyboard="Telephone"
+                           Text="{Binding RecipientPhone}" />
+                    <Label Text="{Binding RecipientPhoneError}"
+                           Style="{StaticResource ErrorLabel}"
+                           IsVisible="{Binding RecipientPhoneError, Converter={conv:HasText}}" />
+
+                    <Label Text="Address" Style="{StaticResource FieldLabel}" />
+                    <Entry Placeholder="Street address" Text="{Binding RecipientAddress}" />
+                    <Label Text="{Binding RecipientAddressError}"
+                           Style="{StaticResource ErrorLabel}"
+                           IsVisible="{Binding RecipientAddressError, Converter={conv:HasText}}" />
+
+                    <Label Text="City" Style="{StaticResource FieldLabel}" />
+                    <Entry Placeholder="City" Text="{Binding RecipientCity}" />
+                    <Label Text="{Binding RecipientCityError}"
+                           Style="{StaticResource ErrorLabel}"
+                           IsVisible="{Binding RecipientCityError, Converter={conv:HasText}}" />
+
+                    <Label Text="Status" Style="{StaticResource FieldLabel}" />
+                    <Picker ItemsSource="{Binding Statuses}"
+                            SelectedItem="{Binding Status}" />
+                    <Label Text="{Binding StatusError}"
+                           Style="{StaticResource ErrorLabel}"
+                           IsVisible="{Binding StatusError, Converter={conv:HasText}}" />
+
+                    <HorizontalStackLayout Spacing="12" Margin="0,20,0,0">
+                        <Button Text="Save" Command="{Binding SaveCommand}"
+                                Style="{StaticResource PrimaryButton}" />
+                        <Button Text="Cancel" Command="{Binding CancelCommand}"
+                                Style="{StaticResource GhostButton}" />
+                    </HorizontalStackLayout>
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       HorizontalOptions="Center" Margin="0,12" />
+                </VerticalStackLayout>
+            </Border>
+        </ScrollView>
+    </Grid>
+</ContentPage>

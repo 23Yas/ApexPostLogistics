@@ -1,0 +1,7 @@
+﻿E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Courier.Offline\CouchbaseScanRepository.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Courier.Offline\CourierDatabase.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Courier.Offline\FakeShipmentUploader.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Courier.Offline\IScanRepository.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Courier.Offline\IShipmentUploader.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Courier.Offline\OutboxService.cs
+E:\DotnetTraining\Week2_Assignment\ApexPostLogistics\ApexPost.Courier.Offline\ShipmentScan.cs

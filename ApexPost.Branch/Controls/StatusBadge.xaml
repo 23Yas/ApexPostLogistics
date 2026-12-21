@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             x:Class="ApexPost.Branch.Controls.StatusBadge">
+    <Border x:Name="Badge"
+            Background="{DynamicResource CardBackgroundBrush}"
+            StrokeThickness="1"
+            Padding="10,4"
+            StrokeShape="RoundRectangle 12">
+        <Label x:Name="BadgeText"
+               FontFamily="OpenSansSemibold"
+               FontSize="12"
+               HorizontalTextAlignment="Center" />
+    </Border>
+</ContentView>

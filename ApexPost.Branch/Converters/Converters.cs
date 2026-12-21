@@ -1,0 +1,82 @@
+using Microsoft.Maui.Controls.Xaml;
+using Microsoft.Maui.Controls;
+
+
+namespace ApexPost.Branch.Converters;
+
+/// <summary>
+/// Maps a shipment status string to a badge colour. Used both as a binding
+/// converter (<c>Converter="{conv:StatusColor}"</c>) and from code.
+/// </summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class StatusColorExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => (value as string) switch
+        {
+            "Created" => Color.FromArgb("#8A8F98"),
+            "PickedUp" => Color.FromArgb("#3D7BFF"),
+            "InTransit" => Color.FromArgb("#7B5CFF"),
+            "OutForDelivery" => Color.FromArgb("#F5A623"),
+            "Delivered" => Color.FromArgb("#2FBF71"),
+            "Failed" => Color.FromArgb("#E5484D"),
+            _ => Color.FromArgb("#8A8F98"),
+        };
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>True when the bound value is a non-empty string (error/notice labels).</summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class HasTextExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => value is string s && !string.IsNullOrWhiteSpace(s);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>Tab button background: active = primary, inactive = transparent.</summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class TabBackgroundExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => value is true ? Color.FromArgb("#512BD4") : Colors.Transparent;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>Tab button text colour: active = white, inactive = primary.</summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class TabForegroundExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => value is true ? Colors.White : Color.FromArgb("#512BD4");
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>Inverts a boolean; handy for IsBusy -> "not busy" visibility.</summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class InverseBoolExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => value is bool b ? !b : true;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => value is bool b ? !b : false;
+}
