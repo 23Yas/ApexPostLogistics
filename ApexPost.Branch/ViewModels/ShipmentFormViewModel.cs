@@ -186,6 +186,32 @@ public sealed class ShipmentFormViewModel : ObservableObject
             return;
         }
 
+        // This API's ProblemDetails carries only title/detail (no errors
+        // dictionary), so map the detail text onto the matching field.
+        if (ex.StatusCode == 400)
+        {
+            var detail = (ex.Detail ?? string.Empty).ToLowerInvariant();
+            var matched = false;
+            void Map(string keyword, Action<string> set)
+            {
+                if (detail.Contains(keyword)) { set(ex.Detail ?? "Invalid value"); matched = true; }
+            }
+            Map("tracking", m => TrackingNumberError = m);
+            Map("weight", m => WeightKgError = m);
+            Map("price", m => PriceError = m);
+            Map("phone", m => RecipientPhoneError = m);
+            Map("recipient name", m => RecipientNameError = m);
+            Map("name", m => RecipientNameError ??= m);
+            Map("address", m => RecipientAddressError = m);
+            Map("city", m => RecipientCityError = m);
+            Map("status", m => StatusError = m);
+            if (matched)
+            {
+                ErrorMessage = "Please fix the highlighted fields.";
+                return;
+            }
+        }
+
         ErrorMessage = ex.StatusCode switch
         {
             401 => "Session expired. Please sign in again.",

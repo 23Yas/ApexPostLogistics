@@ -23,6 +23,21 @@ A MAUI control is inflated from XAML into a cross-platform control; its **handle
 - Adaptivity: `{OnIdiom}` font sizing in styles, `{OnPlatform}` font size on the Settings heading, `VisualStateManager`/`AdaptiveTrigger` for the dashboard stat grid, platform differences via handler customisations and the `ApiBaseAddress` platform partials (`https://localhost:7145/` on Windows, `http://10.0.2.2:5254/` on the Android emulator — cleartext permitted via `android:usesCleartextTraffic` in `AndroidManifest.xml`).
 
 ## MVVM
+```
+View (XAML + minimal code-behind)          e.g. ShipmentsPage
+        │  {Binding} / {Binding Command}
+        ▼
+ViewModel (ObservableObject)               e.g. ShipmentsViewModel
+        │  IShipmentDataService calls (async, IsBusy, errors → messages)
+        ▼
+IShipmentDataService                       ApiShipmentDataService / InMemoryShipmentDataService
+        │  typed client calls only (no raw HTTP in VMs)
+        ▼
+ApexPost.Client (Week 4 NSwag typed client + Client.Auth.cs partial)
+        │  HTTP + Bearer JWT (in-memory SessionService)
+        ▼
+ApexPost.Api  /api/auth/login, /api/v2/shipments, .../scans
+```
 `ObservableObject` (`SetProperty` + `[CallerMemberName]`), own `RelayCommand`/`AsyncRelayCommand` (`ICommand`, `CanExecute`, `CanExecuteChanged`, re-entrancy guard = no double-submit). One VM per screen; `ObservableCollection` for lists; `IsBusy` on every async command; API errors mapped to friendly messages; 400 `errors` dictionary shown beside matching fields. View → VM → `IShipmentDataService` → `ApexPost.Client` typed client → API. Services are created once in `App` and injected through VM constructors (no DI container). Only VMs call the service.
 
 ## Navigation map
@@ -54,9 +69,11 @@ A MAUI control is inflated from XAML into a cross-platform control; its **handle
 - Create/Edit/Delete require `Admin`; seeded admins: `ella.north@apexpost.local` / `ApexPostAdmin123!`, `theo.martin@apexpost.local` / `ApexPostAdministrator123!`.
 - Seed shipments use `APX########` (no dash) and legacy statuses, so v2 detail routes (`APX-\d{8}`) may 404 on old rows; shipments created by the app use the correct format.
 - No 429 rate limiting exists in the API; the handler is implemented but cannot be triggered live.
+- The shipment API has no branch/depot field, so the create/edit form has no branch `Picker` (the brief lists "status, branch" as an example); only the status `Picker` is bound to a real API field.
+- This API's 400 ProblemDetails carries only `title`/`detail` — no per-field `errors` dictionary — so `ApplyError` first maps any `errors` entries it finds, then falls back to keyword-matching the detail text ("tracking", "weight", "price", "phone", "name", "address", "city", "status") onto the matching field.
 
 ## AI usage note
-Built with Devin (Cognition). AI generated the MAUI project scaffold integration, all Views/ViewModels/services/controls, handler customisations, docs; the human supplied the assignment brief and verified requirements. All code was written and reviewed in this repo; API contract details were read from the actual controllers/DTOs.
+Built with Devin (Cognition) and Claude (Anthropic). AI generated the MAUI project scaffold integration, all Views/ViewModels/services/controls, handler customisations, docs; the human supplied the assignment brief and verified requirements. All code was written and reviewed in this repo; API contract details were read from the actual controllers/DTOs.
 
 ## Platform note — Android emulator
 The Android emulator is not available/working on this development device, so Android screenshots could not be captured. The app builds cleanly for `net10.0-android` and uses `http://10.0.2.2:5254/` as its base address (documented above); all Android-specific code paths (handler customisation, platform base address) compile for the Android target. Windows screenshots in `docs/week7-8/` were captured against the live API.
