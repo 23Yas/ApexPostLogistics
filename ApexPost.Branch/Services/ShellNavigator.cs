@@ -17,6 +17,11 @@ public static class ShellNavigator
             return; // already on this route - don't navigate again
         }
 
+        if (Shell.Current is null)
+        {
+            return;
+        }
+
         await Shell.Current.GoToAsync(target);
     }
 }

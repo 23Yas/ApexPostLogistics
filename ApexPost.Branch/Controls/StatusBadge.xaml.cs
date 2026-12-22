@@ -36,7 +36,7 @@ public partial class StatusBadge : ContentView
     private void ApplyStatus(string status)
     {
         BadgeText.Text = status;
-        var color = (Color)new Converters.StatusColorExtension().Convert(status, typeof(Color), null, null)!;
+        var color = (Color)new Converters.StatusColorExtension().Convert(status, typeof(Color), null!, null!)!;
         Badge.Stroke = new SolidColorBrush(color);
         Badge.Background = new SolidColorBrush(new Color(color.Red, color.Green, color.Blue, 0.15f));
         BadgeText.TextColor = color;
