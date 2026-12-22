@@ -160,6 +160,12 @@ public sealed class ApiShipmentDataService : IShipmentDataService
 
         var (detail, fieldErrors) = ParseProblemDetails(ex.Response);
 
+        // Typed exceptions carry the deserialised ProblemDetails - prefer it.
+        if (ex is ApiException<ProblemDetails> typed)
+        {
+            detail ??= typed.Result?.Detail ?? typed.Result?.Title;
+        }
+
         return ex.StatusCode switch
         {
             400 => new ApiServiceException(400, "Validation failed", detail ?? "One or more fields are invalid", fieldErrors),
