@@ -29,7 +29,7 @@
                         <HorizontalStackLayout Spacing="12">
                             <Label Text="Dark theme" VerticalOptions="Center" />
                             <Switch IsToggled="{Binding IsDarkTheme}"
-                                    HorizontalOptions="EndAndExpand" />
+                                    HorizontalOptions="End" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
                 </Border>
