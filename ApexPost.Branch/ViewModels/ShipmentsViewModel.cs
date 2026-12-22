@@ -28,6 +28,7 @@ public sealed class ShipmentsViewModel : ObservableObject
         _data = data;
 
         RefreshCommand = new AsyncRelayCommand(LoadFirstPageAsync);
+        NavigateCommand = new AsyncRelayCommand(async p => await ShellNavigator.GoToTabAsync((string)p!));
         SelectStatusCommand = new RelayCommand(p =>
         {
             if (p is string status)
@@ -106,6 +107,7 @@ public sealed class ShipmentsViewModel : ObservableObject
     public IReadOnlyList<string> Statuses => StatusFilters;
 
     public AsyncRelayCommand RefreshCommand { get; }
+    public AsyncRelayCommand NavigateCommand { get; }
     public RelayCommand SelectStatusCommand { get; }
     public AsyncRelayCommand NextPageCommand { get; }
     public AsyncRelayCommand PreviousPageCommand { get; }

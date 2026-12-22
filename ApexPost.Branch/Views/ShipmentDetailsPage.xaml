@@ -53,7 +53,8 @@
         <!-- Content host: two ContentViews swapped by IsOverview -->
         <Grid Grid.Row="2">
             <!-- Overview -->
-            <ScrollView IsVisible="{Binding IsOverview}">
+            <ContentView IsVisible="{Binding IsOverview}">
+            <ScrollView>
                 <Border Style="{StaticResource CardFrame}" Margin="16">
                     <Grid ColumnDefinitions="140,*"
                           RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
@@ -84,10 +85,11 @@
                     </Grid>
                 </Border>
             </ScrollView>
+            </ContentView>
 
             <!-- Scan history -->
-            <CollectionView IsVisible="{Binding IsScans}"
-                            ItemsSource="{Binding Scans}">
+            <ContentView IsVisible="{Binding IsScans}">
+            <CollectionView ItemsSource="{Binding Scans}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource CardFrame}" Margin="16,0,16,10">
@@ -113,6 +115,7 @@
                            Margin="40,60" />
                 </CollectionView.EmptyView>
             </CollectionView>
+            </ContentView>
         </Grid>
 
         <ActivityIndicator Grid.Row="2" IsRunning="{Binding IsBusy}"
