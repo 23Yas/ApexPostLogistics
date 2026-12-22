@@ -20,8 +20,8 @@ public partial class ShipmentDetailsPage : ContentPage
 
         // Delete confirmation is a UI concern; the ViewModel asks and the
         // page answers via this visual-only hook.
-        _viewModel.ConfirmDeleteRequested += async () =>
-            await DisplayAlert("Delete shipment",
+        _viewModel.ConfirmDeleteRequested += () =>
+            DisplayAlertAsync("Delete shipment",
                 $"Delete {trackingNumber}? This cannot be undone.", "Delete", "Cancel");
     }
 
