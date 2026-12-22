@@ -17,6 +17,9 @@
                     <Entry Placeholder="you@apexpost.local" Keyboard="Email" ReturnType="Next" Text="{Binding Email}" />
                     <Label Text="Password" Style="{StaticResource FieldLabel}" />
                     <Entry Placeholder="Password" IsPassword="True" ReturnType="Done" Text="{Binding Password}" />
+                    <Label Text="{Binding Notice}" Style="{StaticResource CaptionLabel}"
+                           TextColor="{StaticResource Primary}"
+                           IsVisible="{Binding Notice, Converter={conv:HasText}}" />
                     <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}"
                            IsVisible="{Binding ErrorMessage, Converter={conv:HasText}}" />
                     <Button Text="Sign In" Command="{Binding SignInCommand}" Margin="0,14,0,0" />

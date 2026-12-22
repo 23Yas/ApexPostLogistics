@@ -37,7 +37,8 @@
                 <Border Style="{StaticResource CardFrame}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Connection" Style="{StaticResource SectionLabel}" />
-                        <Label Text="{x:Static services:ApiBaseAddress.Current, StringFormat='API: {0}'}"
+                        <Label Text="API endpoint" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <Label Text="{x:Static services:ApiBaseAddress.Current}"
                                Style="{StaticResource CaptionLabel}" />
                     </VerticalStackLayout>
                 </Border>
