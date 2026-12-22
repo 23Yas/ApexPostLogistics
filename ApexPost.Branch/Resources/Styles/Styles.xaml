@@ -58,7 +58,7 @@
     </Style>
 
     <Style x:Key="SectionLabel" TargetType="Label" BasedOn="{StaticResource HeadingLabel}">
-        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontSize" Value="{OnIdiom Phone=16, Tablet=18, Desktop=20, Default=17}" />
     </Style>
 
     <Style x:Key="CaptionLabel" TargetType="Label">
