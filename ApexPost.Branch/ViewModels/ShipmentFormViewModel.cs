@@ -55,7 +55,7 @@ public sealed class ShipmentFormViewModel : ObservableObject
         }
 
         SaveCommand = new AsyncRelayCommand(SaveAsync, CanSave);
-        CancelCommand = new AsyncRelayCommand(async _ => await Shell.Current.Navigation.PopAsync());
+        CancelCommand = new AsyncRelayCommand(async _ => await GoBackAsync());
 
         // Re-evaluate CanExecute whenever any field changes.
         PropertyChanged += (_, e) =>
@@ -99,6 +99,7 @@ public sealed class ShipmentFormViewModel : ObservableObject
 
     public AsyncRelayCommand SaveCommand { get; }
     public AsyncRelayCommand CancelCommand { get; }
+
 
     private bool CanSave()
         => !string.IsNullOrWhiteSpace(TrackingNumber)
@@ -144,7 +145,7 @@ public sealed class ShipmentFormViewModel : ObservableObject
                 await _data.CreateShipmentAsync(draft);
             }
 
-            await Shell.Current.Navigation.PopAsync();
+            await GoBackAsync();
         }
         catch (ApiServiceException ex)
         {
@@ -156,13 +157,20 @@ public sealed class ShipmentFormViewModel : ObservableObject
         }
     }
 
+    // The create form is a flyout page with nothing to pop, so return to the
+    // shipments list; the edit page was pushed and can pop normally.
+    private Task GoBackAsync()
+        => _isEdit
+            ? Shell.Current.Navigation.PopAsync()
+            : Shell.Current.GoToAsync("//shipments");
+
     private void ApplyError(ApiServiceException ex)
     {
         if (ex.StatusCode == 400 && ex.FieldErrors.Count > 0)
         {
             foreach (var (field, message) in ex.FieldErrors)
             {
-                switch (field)
+                switch (field.ToLowerInvariant())
                 {
                     case "trackingNumber": TrackingNumberError = message; break;
                     case "weightKg": WeightKgError = message; break;
