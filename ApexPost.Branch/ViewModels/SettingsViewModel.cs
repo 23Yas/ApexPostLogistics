@@ -18,6 +18,7 @@ public sealed class SettingsViewModel : ObservableObject
                 && Application.Current?.RequestedTheme == AppTheme.Dark);
 
         SignOutCommand = new RelayCommand(() => _session.SignOut());
+        NavigateCommand = new AsyncRelayCommand(async p => await ShellNavigator.GoToTabAsync((string)p!));
     }
 
     /// <summary>Two-way bound to the theme switch; applies immediately.</summary>
@@ -40,4 +41,5 @@ public sealed class SettingsViewModel : ObservableObject
     public string ApiBaseAddress => Services.ApiBaseAddress.Current;
 
     public RelayCommand SignOutCommand { get; }
+    public AsyncRelayCommand NavigateCommand { get; }
 }

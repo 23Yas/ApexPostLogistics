@@ -22,6 +22,7 @@ public sealed class DashboardViewModel : ObservableObject
         _userName = session.Current?.DisplayName ?? string.Empty;
 
         RefreshCommand = new AsyncRelayCommand(LoadCoreAsync);
+        NavigateCommand = new AsyncRelayCommand(async p => await ShellNavigator.GoToTabAsync((string)p!));
         NewShipmentCommand = new RelayCommand(() => GoTo("//new-shipment"));
         ViewShipmentsCommand = new RelayCommand(() => GoTo("//shipments"));
     }
@@ -50,6 +51,7 @@ public sealed class DashboardViewModel : ObservableObject
     public int FailedCount { get => _failedCount; private set => SetProperty(ref _failedCount, value); }
 
     public AsyncRelayCommand RefreshCommand { get; }
+    public AsyncRelayCommand NavigateCommand { get; }
     public RelayCommand NewShipmentCommand { get; }
     public RelayCommand ViewShipmentsCommand { get; }
 

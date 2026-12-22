@@ -2,12 +2,14 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:services="clr-namespace:ApexPost.Branch.Services"
              x:Class="ApexPost.Branch.Views.SettingsPage"
              Title="Settings">
     <Grid RowDefinitions="*,Auto" BackgroundColor="{DynamicResource PageBackground}">
         <ScrollView Grid.Row="0" Padding="16">
             <VerticalStackLayout Spacing="14">
-                <Label Text="Settings" Style="{StaticResource HeadingLabel}" />
+                <Label Text="Settings" Style="{StaticResource HeadingLabel}"
+                       FontSize="{OnPlatform Android=20, Default=24}" />
 
                 <Border Style="{StaticResource CardFrame}">
                     <VerticalStackLayout Spacing="10">
@@ -35,7 +37,7 @@
                 <Border Style="{StaticResource CardFrame}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Connection" Style="{StaticResource SectionLabel}" />
-                        <Label Text="{Binding ApiBaseAddress, StringFormat='API: {0}'}"
+                        <Label Text="{x:Static services:ApiBaseAddress.Current, StringFormat='API: {0}'}"
                                Style="{StaticResource CaptionLabel}" />
                     </VerticalStackLayout>
                 </Border>
@@ -48,6 +50,7 @@
 
         <controls:BottomNavBar Grid.Row="1"
                                ActiveRoute="settings"
+                               NavigationCommand="{Binding NavigateCommand}"
                                VerticalOptions="End" />
     </Grid>
 </ContentPage>

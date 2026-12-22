@@ -33,14 +33,22 @@
 
             <Label Text="{Binding ErrorMessage}"
                    Style="{StaticResource ErrorLabel}"
-                   Margin="16,0,16,8"
+                   Margin="16,0,16,4"
                    IsVisible="{Binding ErrorMessage, Converter={conv:HasText}}" />
+            <Button Text="Retry"
+                    Command="{Binding RefreshCommand}"
+                    Style="{StaticResource GhostButton}"
+                    FontSize="12" Padding="12,6"
+                    HorizontalOptions="Start" Margin="16,0,16,8"
+                    IsVisible="{Binding ErrorMessage, Converter={conv:HasText}}" />
         </VerticalStackLayout>
 
-        <!-- Shipment list -->
-        <Grid Grid.Row="2">
+        <!-- Shipment list with floating action button (AbsoluteLayout) -->
+        <AbsoluteLayout Grid.Row="2">
             <CollectionView ItemsSource="{Binding Items}"
-                            SelectionMode="None">
+                            SelectionMode="None"
+                            AbsoluteLayout.LayoutBounds="0,0,1,1"
+                            AbsoluteLayout.LayoutFlags="All">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource CardFrame}" Margin="16,0,16,10">
@@ -89,9 +97,10 @@
             <Button Text="+ New"
                     Command="{Binding NewShipmentCommand}"
                     Style="{StaticResource PrimaryButton}"
-                    HorizontalOptions="End" VerticalOptions="End"
+                    AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
+                    AbsoluteLayout.LayoutFlags="PositionProportional"
                     Margin="0,0,16,16" />
-        </Grid>
+        </AbsoluteLayout>
 
         <!-- Paging -->
         <HorizontalStackLayout Grid.Row="3" Padding="16,8" Spacing="12">
@@ -110,6 +119,7 @@
 
         <controls:BottomNavBar Grid.Row="4"
                                ActiveRoute="shipments"
+                               NavigationCommand="{Binding NavigateCommand}"
                                VerticalOptions="End" />
     </Grid>
 </ContentPage>

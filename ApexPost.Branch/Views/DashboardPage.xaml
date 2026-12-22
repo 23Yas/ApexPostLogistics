@@ -5,6 +5,28 @@
              xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
              x:Class="ApexPost.Branch.Views.DashboardPage"
              Title="Dashboard">
+    <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup>
+            <VisualState Name="Normal">
+                <VisualState.StateTriggers>
+                    <AdaptiveTrigger MinWindowWidth="0" />
+                </VisualState.StateTriggers>
+                <VisualState.Setters>
+                    <Setter TargetName="StatsGridPhone" Property="IsVisible" Value="True" />
+                    <Setter TargetName="StatsGridWide" Property="IsVisible" Value="False" />
+                </VisualState.Setters>
+            </VisualState>
+            <VisualState Name="Wide">
+                <VisualState.StateTriggers>
+                    <AdaptiveTrigger MinWindowWidth="700" />
+                </VisualState.StateTriggers>
+                <VisualState.Setters>
+                    <Setter TargetName="StatsGridPhone" Property="IsVisible" Value="False" />
+                    <Setter TargetName="StatsGridWide" Property="IsVisible" Value="True" />
+                </VisualState.Setters>
+            </VisualState>
+        </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
     <Grid RowDefinitions="*,Auto" BackgroundColor="{DynamicResource PageBackground}">
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Padding="16" Spacing="16">
@@ -16,9 +38,15 @@
                 <Label Text="{Binding ErrorMessage}"
                        Style="{StaticResource ErrorLabel}"
                        IsVisible="{Binding ErrorMessage, Converter={conv:HasText}}" />
+                <Button Text="Retry"
+                        Command="{Binding RefreshCommand}"
+                        Style="{StaticResource GhostButton}"
+                        FontSize="12" Padding="12,6"
+                        HorizontalOptions="Start"
+                        IsVisible="{Binding ErrorMessage, Converter={conv:HasText}}" />
 
-                <!-- Stat cards: 2x2 grid on phone, single row of 4 on desktop -->
-                <Grid ColumnDefinitions="*,*"
+                <!-- Stat cards: 2x2 on phone, single row of 4 on wide screens -->
+                <Grid x:Name="StatsGridPhone" ColumnDefinitions="*,*"
                       RowDefinitions="Auto,Auto"
                       ColumnSpacing="12" RowSpacing="12">
                     <controls:StatCard Grid.Row="0" Grid.Column="0"
@@ -31,6 +59,21 @@
                                        Caption="DELIVERED" Value="{Binding DeliveredCount}"
                                        AccentColor="{StaticResource StatusDelivered}" />
                     <controls:StatCard Grid.Row="1" Grid.Column="1"
+                                       Caption="FAILED" Value="{Binding FailedCount}"
+                                       AccentColor="{StaticResource StatusFailed}" />
+                </Grid>
+                <Grid x:Name="StatsGridWide" ColumnDefinitions="*,*,*,*"
+                      ColumnSpacing="12" IsVisible="False">
+                    <controls:StatCard Grid.Column="0"
+                                       Caption="TODAY" Value="{Binding TodayCount}"
+                                       AccentColor="{StaticResource Primary}" />
+                    <controls:StatCard Grid.Column="1"
+                                       Caption="IN TRANSIT" Value="{Binding InTransitCount}"
+                                       AccentColor="{StaticResource StatusInTransit}" />
+                    <controls:StatCard Grid.Column="2"
+                                       Caption="DELIVERED" Value="{Binding DeliveredCount}"
+                                       AccentColor="{StaticResource StatusDelivered}" />
+                    <controls:StatCard Grid.Column="3"
                                        Caption="FAILED" Value="{Binding FailedCount}"
                                        AccentColor="{StaticResource StatusFailed}" />
                 </Grid>
@@ -55,6 +98,7 @@
 
         <controls:BottomNavBar Grid.Row="1"
                                ActiveRoute="dashboard"
+                               NavigationCommand="{Binding NavigateCommand}"
                                VerticalOptions="End" />
     </Grid>
 </ContentPage>

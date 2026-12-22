@@ -1,10 +1,12 @@
+using System.Windows.Input;
 using Microsoft.Maui.Controls;
 
 namespace ApexPost.Branch.Controls;
 
 /// <summary>
-/// Custom floating bottom bar (a ContentView, not a Shell TabBar). Tapping a
-/// button navigates to its route unless it is already the active route.
+/// Custom floating bottom bar (a ContentView, not a Shell TabBar). Buttons are
+/// bound to a NavigationCommand supplied by the page's ViewModel, which calls
+/// ShellNavigator.GoToTabAsync; this control only highlights the active route.
 /// </summary>
 public partial class BottomNavBar : ContentView
 {
@@ -12,10 +14,19 @@ public partial class BottomNavBar : ContentView
         nameof(ActiveRoute), typeof(string), typeof(BottomNavBar), "dashboard",
         propertyChanged: OnActiveRouteChanged);
 
+    public static readonly BindableProperty NavigationCommandProperty = BindableProperty.Create(
+        nameof(NavigationCommand), typeof(ICommand), typeof(BottomNavBar));
+
     public string ActiveRoute
     {
         get => (string)GetValue(ActiveRouteProperty);
         set => SetValue(ActiveRouteProperty, value);
+    }
+
+    public ICommand? NavigationCommand
+    {
+        get => (ICommand?)GetValue(NavigationCommandProperty);
+        set => SetValue(NavigationCommandProperty, value);
     }
 
     public BottomNavBar()
@@ -42,30 +53,5 @@ public partial class BottomNavBar : ContentView
 
         SettingsButton.BackgroundColor = route == "settings" ? Color.FromArgb("#512BD4") : Colors.Transparent;
         SettingsButton.TextColor = route == "settings" ? Colors.White : Color.FromArgb("#512BD4");
-    }
-
-    private async void OnNavClicked(object? sender, EventArgs e)
-    {
-        var route = sender switch
-        {
-            _ when ReferenceEquals(sender, DashboardButton) => "dashboard",
-            _ when ReferenceEquals(sender, ShipmentsButton) => "shipments",
-            _ when ReferenceEquals(sender, SettingsButton) => "settings",
-            _ => ActiveRoute,
-        };
-
-        if (route == ActiveRoute)
-        {
-            return; // already on this route - don't navigate again
-        }
-
-        try
-        {
-            await Shell.Current.GoToAsync($"//{route}");
-        }
-        catch (Exception)
-        {
-            // Navigation can fail if Shell is not ready; ignore.
-        }
     }
 }
