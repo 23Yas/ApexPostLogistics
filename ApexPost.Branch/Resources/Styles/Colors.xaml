@@ -3,7 +3,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Brand + status palette (static). -->
+    <!-- Static palette: brand + status colours. These never change with the
+         theme, so they are referenced with {StaticResource}. -->
     <Color x:Key="Primary">#512BD4</Color>
     <Color x:Key="PrimaryDark">#7C5CFF</Color>
     <Color x:Key="OnPrimary">#FFFFFF</Color>
@@ -16,7 +17,7 @@
     <Color x:Key="StatusFailed">#E5484D</Color>
     <Color x:Key="ErrorRed">#E5484D</Color>
 
-    <!-- Light/dark pairs for theme-aware colours (used with AppThemeBinding). -->
+    <!-- Light/dark colour pairs used by {AppThemeBinding} setters. -->
     <Color x:Key="PageBgLight">#FFFFFF</Color>
     <Color x:Key="PageBgDark">#141414</Color>
     <Color x:Key="CardBgLight">#FFFFFF</Color>
@@ -29,15 +30,6 @@
     <Color x:Key="SecondaryTextDark">#9E9E9E</Color>
     <Color x:Key="FieldBgLight">#F5F5F7</Color>
     <Color x:Key="FieldBgDark">#262626</Color>
-
-    <!-- Theme-aware brushes: Color uses AppThemeBinding so DynamicResource
-         re-evaluates when the user switches theme at runtime. -->
-    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{AppThemeBinding Light={StaticResource PageBgLight}, Dark={StaticResource PageBgDark}}" />
-    <SolidColorBrush x:Key="CardBackgroundBrush" Color="{AppThemeBinding Light={StaticResource CardBgLight}, Dark={StaticResource CardBgDark}}" />
-    <SolidColorBrush x:Key="CardBorderBrush" Color="{AppThemeBinding Light={StaticResource CardBorderLight}, Dark={StaticResource CardBorderDark}}" />
-    <SolidColorBrush x:Key="PrimaryTextBrush" Color="{AppThemeBinding Light={StaticResource PrimaryTextLight}, Dark={StaticResource PrimaryTextDark}}" />
-    <SolidColorBrush x:Key="SecondaryTextBrush" Color="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
-    <SolidColorBrush x:Key="FieldBackgroundBrush" Color="{AppThemeBinding Light={StaticResource FieldBgLight}, Dark={StaticResource FieldBgDark}}" />
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}" />
 </ResourceDictionary>

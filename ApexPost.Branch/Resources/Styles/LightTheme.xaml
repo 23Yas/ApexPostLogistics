@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Light theme resources. App.xaml.cs merges this dictionary (or DarkTheme)
+     at runtime, so {DynamicResource} lookups re-resolve on theme change. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#E1E1E1" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#141414" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#6E6E6E" />
+    <SolidColorBrush x:Key="FieldBackgroundBrush" Color="#F5F5F7" />
+</ResourceDictionary>

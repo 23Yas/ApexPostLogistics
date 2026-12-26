@@ -8,31 +8,33 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly SessionService _session;
 
     private bool _isBusy;
-    private bool _isDarkTheme;
+    private string _themeMode = "System";
+
+    public static readonly string[] ThemeModes = ["System", "Light", "Dark"];
 
     public SettingsViewModel(SessionService session)
     {
         _session = session;
-        _isDarkTheme = Application.Current?.UserAppTheme == AppTheme.Dark
-            || (Application.Current?.UserAppTheme == AppTheme.Unspecified
-                && Application.Current?.RequestedTheme == AppTheme.Dark);
+        _themeMode = App.ThemeMode;
 
         SignOutCommand = new RelayCommand(() => _session.SignOut());
         NavigateCommand = new AsyncRelayCommand(async p => await ShellNavigator.GoToTabAsync((string)p!));
     }
 
-    /// <summary>Two-way bound to the theme switch; applies immediately.</summary>
-    public bool IsDarkTheme
+    /// <summary>Two-way bound to the theme picker; applies and persists immediately.</summary>
+    public string ThemeMode
     {
-        get => _isDarkTheme;
+        get => _themeMode;
         set
         {
-            if (SetProperty(ref _isDarkTheme, value) && Application.Current is not null)
+            if (SetProperty(ref _themeMode, value))
             {
-                Application.Current.UserAppTheme = value ? AppTheme.Dark : AppTheme.Light;
+                App.ApplyTheme(value);
             }
         }
     }
+
+    public IReadOnlyList<string> ThemeModeOptions => ThemeModes;
 
     public bool IsBusy { get => _isBusy; private set => SetProperty(ref _isBusy, value); }
 

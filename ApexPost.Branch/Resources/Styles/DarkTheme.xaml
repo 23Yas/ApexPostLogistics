@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Dark theme resources. Merged by App.xaml.cs when dark/system-dark is active. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#141414" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1F1F1F" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#333333" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F2F2F2" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#9E9E9E" />
+    <SolidColorBrush x:Key="FieldBackgroundBrush" Color="#262626" />
+</ResourceDictionary>

@@ -36,6 +36,51 @@ public partial class App : Application
             : new InMemoryAuthService();
 
         Session.SessionChanged += (_, _) => ShowRootForSession();
+
+        ApplySavedTheme();
+    }
+
+    private const string ThemePreferenceKey = "AppThemeMode";
+    private ResourceDictionary? _themeDictionary;
+
+    /// "System" | "Light" | "Dark" - persisted via Preferences.
+    public static string ThemeMode
+    {
+        get => Preferences.Get(ThemePreferenceKey, "System");
+        private set => Preferences.Set(ThemePreferenceKey, value);
+    }
+
+    /// <summary>Switches light/dark and remembers the choice (System follows the device).</summary>
+    public static void ApplyTheme(string mode)
+    {
+        if (Current is App app)
+        {
+            app.ApplyThemeCore(mode);
+        }
+    }
+
+    private void ApplySavedTheme() => ApplyThemeCore(ThemeMode);
+
+    private void ApplyThemeCore(string mode)
+    {
+        ThemeMode = mode;
+
+        var effective = mode == "System"
+            ? (RequestedTheme == AppTheme.Dark ? AppTheme.Dark : AppTheme.Light)
+            : (mode == "Dark" ? AppTheme.Dark : AppTheme.Light);
+        UserAppTheme = mode == "System" ? AppTheme.Unspecified : effective;
+
+        var source = effective == AppTheme.Dark
+            ? "Resources/Styles/DarkTheme.xaml"
+            : "Resources/Styles/LightTheme.xaml";
+        var dict = new ResourceDictionary { Source = new Uri(source, UriKind.Relative) };
+
+        if (_themeDictionary is not null)
+        {
+            Resources.MergedDictionaries.Remove(_themeDictionary);
+        }
+        Resources.MergedDictionaries.Add(dict);
+        _themeDictionary = dict;
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

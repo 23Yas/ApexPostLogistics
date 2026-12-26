@@ -26,11 +26,9 @@
                 <Border Style="{StaticResource CardFrame}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Appearance" Style="{StaticResource SectionLabel}" />
-                        <HorizontalStackLayout Spacing="12">
-                            <Label Text="Dark theme" VerticalOptions="Center" />
-                            <Switch IsToggled="{Binding IsDarkTheme}"
-                                    HorizontalOptions="End" />
-                        </HorizontalStackLayout>
+                        <Label Text="Theme" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <Picker ItemsSource="{Binding ThemeModeOptions}"
+                                SelectedItem="{Binding ThemeMode}" />
                     </VerticalStackLayout>
                 </Border>
 
