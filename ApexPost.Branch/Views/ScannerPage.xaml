@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.ScannerPage"
+             x:DataType="vm:ScannerViewModel"
+             Title="Scan">
+    <Grid x:Name="ScannerRoot" RowDefinitions="*,Auto,Auto" BackgroundColor="Black">
+        <!-- Camera preview host: the ZXing BarcodeReaderView is added in
+             code-behind on Android/iOS only (Windows uses manual entry). -->
+        <Grid Grid.Row="0">
+            <VerticalStackLayout x:Name="FallbackPanel" VerticalOptions="Center" Padding="30" Spacing="10">
+                <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}"
+                       TextColor="White" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+            <!-- Scan frame overlay -->
+            <Border Stroke="{StaticResource Primary}" StrokeThickness="3"
+                    StrokeShape="RoundRectangle 16" WidthRequest="260" HeightRequest="260"
+                    HorizontalOptions="Center" VerticalOptions="Center"
+                    BackgroundColor="Transparent" />
+        </Grid>
+
+        <Label Grid.Row="1" Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}"
+               TextColor="White" HorizontalTextAlignment="Center" Margin="16,8" />
+
+        <VerticalStackLayout Grid.Row="2" Spacing="10" Padding="16,8,16,24">
+            <Entry Placeholder="Or enter tracking number" Text="{Binding ManualEntry}"
+                   ReturnType="Done" />
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="Torch" Command="{Binding ToggleTorchCommand}"
+                        IsVisible="{Binding IsSupported}" />
+                <Button Text="Submit" Command="{Binding SubmitManualCommand}"
+                        Style="{StaticResource PrimaryButton}" HorizontalOptions="EndAndExpand" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

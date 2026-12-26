@@ -13,6 +13,7 @@ public partial class App : Application
     public static IShipmentDataService DataService { get; private set; } = null!;
     public static IAuthService AuthService { get; private set; } = null!;
     public static SessionService Session { get; private set; } = null!;
+    public static IntakeStore Intake { get; } = new();
 
     public App()
     {

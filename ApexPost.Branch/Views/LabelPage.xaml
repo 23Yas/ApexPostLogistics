@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:zm="clr-namespace:ZXing.Net.Maui;assembly=ZXing.Net.MAUI.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:zx="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.Maui.Controls"
+             x:Class="ApexPost.Branch.Views.LabelPage"
+             x:DataType="vm:LabelViewModel"
+             Title="Shipment label">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Label Text="Shipment label" Style="{StaticResource HeadingLabel}" />
+            <Entry Placeholder="APX-12345678" Text="{Binding TrackingNumber}"
+                   ReturnType="Done" />
+            <Button Text="Load" Command="{Binding LoadCommand}"
+                    Style="{StaticResource GhostButton}" HorizontalOptions="Start" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" />
+
+            <Border Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <zx:BarcodeGeneratorView WidthRequest="260" HeightRequest="260"
+                                             Value="{Binding TrackingNumber}"
+                                             x:Name="QrBarcode"
+                                             BackgroundColor="White" />
+                    <zx:BarcodeGeneratorView WidthRequest="320" HeightRequest="80"
+                                             Value="{Binding TrackingNumber}"
+                                             x:Name="CodeBarcode"
+                                             BackgroundColor="White" />
+                    <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" FontSize="18"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding Shipment.RecipientCity, StringFormat='City: {0}'}"
+                           Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding Shipment.WeightKg, StringFormat='{}{0:0.##} kg'}"
+                           Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

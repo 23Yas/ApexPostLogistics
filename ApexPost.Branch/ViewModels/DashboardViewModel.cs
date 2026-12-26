@@ -1,62 +1,56 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class DashboardViewModel : ObservableObject
+public sealed partial class DashboardViewModel : ObservableObject
 {
     private readonly IShipmentDataService _data;
 
+    [ObservableProperty]
     private bool _isBusy;
+
+    [ObservableProperty]
     private string? _errorMessage;
+
+    [ObservableProperty]
     private int _todayCount;
+
+    [ObservableProperty]
     private int _inTransitCount;
+
+    [ObservableProperty]
     private int _deliveredCount;
+
+    [ObservableProperty]
     private int _failedCount;
+
+    [ObservableProperty]
     private string _userName = string.Empty;
 
     public DashboardViewModel(IShipmentDataService data, SessionService session)
     {
         _data = data;
         _userName = session.Current?.DisplayName ?? string.Empty;
-
-        RefreshCommand = new AsyncRelayCommand(LoadCoreAsync);
-        NavigateCommand = new AsyncRelayCommand(async p => await ShellNavigator.GoToTabAsync((string)p!));
-        NewShipmentCommand = new RelayCommand(() => GoTo("//new-shipment"));
-        ViewShipmentsCommand = new RelayCommand(() => GoTo("//shipments"));
     }
-
-    public string UserName
-    {
-        get => _userName;
-        set => SetProperty(ref _userName, value);
-    }
-
-    public bool IsBusy
-    {
-        get => _isBusy;
-        set => SetProperty(ref _isBusy, value);
-    }
-
-    public string? ErrorMessage
-    {
-        get => _errorMessage;
-        set => SetProperty(ref _errorMessage, value);
-    }
-
-    public int TodayCount { get => _todayCount; private set => SetProperty(ref _todayCount, value); }
-    public int InTransitCount { get => _inTransitCount; private set => SetProperty(ref _inTransitCount, value); }
-    public int DeliveredCount { get => _deliveredCount; private set => SetProperty(ref _deliveredCount, value); }
-    public int FailedCount { get => _failedCount; private set => SetProperty(ref _failedCount, value); }
-
-    public AsyncRelayCommand RefreshCommand { get; }
-    public AsyncRelayCommand NavigateCommand { get; }
-    public RelayCommand NewShipmentCommand { get; }
-    public RelayCommand ViewShipmentsCommand { get; }
 
     /// <summary>Called by the page when it appears.</summary>
     public Task RefreshAsync() => LoadCoreAsync();
+
+    [RelayCommand]
+    private async Task Refresh() => await LoadCoreAsync();
+
+    [RelayCommand]
+    private async Task NavigateAsync(string route)
+        => await ShellNavigator.GoToTabAsync(route);
+
+    [RelayCommand]
+    private void NewShipment() => GoTo("//new-shipment");
+
+    [RelayCommand]
+    private void ViewShipments() => GoTo("//shipments");
 
     private async Task LoadCoreAsync()
     {

@@ -80,3 +80,16 @@ public sealed class InverseBoolExtension : IMarkupExtension, IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
         => value is bool b ? !b : false;
 }
+
+/// <summary>Photo file path -> ImageSource (null/empty -> null for placeholder).</summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class PathToImageSourceExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => value is string path && File.Exists(path) ? ImageSource.FromFile(path) : null;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}

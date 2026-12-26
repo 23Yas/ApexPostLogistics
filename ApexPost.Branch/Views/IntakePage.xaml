@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             x:Class="ApexPost.Branch.Views.IntakePage"
+             x:DataType="vm:IntakeViewModel"
+             Title="Receive at counter">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Label Text="Receive at counter" Style="{StaticResource HeadingLabel}" />
+
+            <Border Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Parcel" Style="{StaticResource SectionLabel}" />
+                    <Entry Placeholder="APX-12345678" Text="{Binding TrackingNumber}"
+                           ReturnType="Next" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Photo" Style="{StaticResource SectionLabel}" />
+                    <Image Source="{Binding PhotoPath, Converter={conv:PathToImageSource}}"
+                           HeightRequest="180" Aspect="AspectFit"
+                           IsVisible="{Binding HasPhoto}" />
+                    <Label Text="No photo" Style="{StaticResource CaptionLabel}"
+                           HorizontalTextAlignment="Center"
+                           IsVisible="{Binding HasPhoto, Converter={conv:InverseBool}}" />
+                    <HorizontalStackLayout Spacing="10">
+                        <Button Text="Take photo" Command="{Binding TakePhotoCommand}"
+                                Style="{StaticResource GhostButton}" />
+                        <Button Text="Remove" Command="{Binding RemovePhotoCommand}"
+                                Style="{StaticResource DangerButton}" IsVisible="{Binding HasPhoto}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Condition" Style="{StaticResource SectionLabel}" />
+                    <Picker ItemsSource="{Binding ConditionOptions}"
+                            SelectedItem="{Binding SelectedCondition}" />
+                    <Entry Placeholder="Notes (optional)" Text="{Binding Notes}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Location proof" Style="{StaticResource SectionLabel}" />
+                    <Button Text="Mark received here" Command="{Binding CaptureLocationCommand}"
+                            Style="{StaticResource GhostButton}" HorizontalOptions="Start" />
+                    <Label Text="{Binding LocationText}" Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding StatusMessage}" Style="{StaticResource CaptionLabel}" />
+            <Label Text="{Binding StatusMessage}" Style="{StaticResource ErrorLabel}"
+                   IsVisible="{Binding StatusMessage, Converter={conv:HasText}}" />
+
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="Save intake" Command="{Binding SaveCommand}"
+                        Style="{StaticResource PrimaryButton}" IsEnabled="{Binding IsBusy, Converter={conv:InverseBool}}" />
+                <Button Text="Done" Command="{Binding DoneCommand}"
+                        Style="{StaticResource GhostButton}" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

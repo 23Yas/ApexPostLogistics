@@ -41,6 +41,9 @@
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
+    <!-- Week 9 device features: webcam (scanner/intake photo), location (GPS proof, branch finder) -->
+    <DeviceCapability Name="webcam" />
+    <DeviceCapability Name="location" />
   </Capabilities>
 
 </Package>

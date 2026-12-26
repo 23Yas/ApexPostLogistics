@@ -205,6 +205,21 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
         return Task.CompletedTask;
     }
 
+    public Task<bool> AddIntakeScanAsync(string trackingNumber, string location, string? notes, CancellationToken cancellationToken = default)
+    {
+        Find(trackingNumber); // throws 404 if unknown, like the API
+        _scans.Add(new ShipmentScanInfo
+        {
+            Id = Guid.NewGuid(),
+            TrackingNumber = trackingNumber,
+            ScanType = "Pickup",
+            Location = location,
+            ScannedAtUtc = DateTimeOffset.UtcNow,
+            Notes = notes,
+        });
+        return Task.FromResult(true);
+    }
+
     // ---- helpers -------------------------------------------------------------------------------
 
     private ShipmentDetails Find(string trackingNumber)

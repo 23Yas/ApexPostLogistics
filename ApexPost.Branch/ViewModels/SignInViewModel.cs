@@ -1,18 +1,28 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class SignInViewModel : ObservableObject
+public sealed partial class SignInViewModel : ObservableObject
 {
     private readonly IAuthService _authService;
     private readonly SessionService _session;
 
+    [ObservableProperty]
     private string _email = string.Empty;
+
+    [ObservableProperty]
     private string _password = string.Empty;
+
+    [ObservableProperty]
     private bool _isBusy;
+
+    [ObservableProperty]
     private string? _errorMessage;
+
+    [ObservableProperty]
     private string? _notice;
 
     public SignInViewModel(IAuthService authService, SessionService session, string? notice = null)
@@ -20,53 +30,11 @@ public sealed class SignInViewModel : ObservableObject
         _authService = authService;
         _session = session;
         _notice = notice ?? session.PendingNotice;
-
-        SignInCommand = new AsyncRelayCommand(SignInAsync, CanSignIn);
-        Email = string.Empty;
-        Password = string.Empty;
-        PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName is nameof(Email) or nameof(Password))
-            {
-                ((AsyncRelayCommand)SignInCommand).RaiseCanExecuteChanged();
-            }
-        };
     }
-
-    public string Email
-    {
-        get => _email;
-        set => SetProperty(ref _email, value);
-    }
-
-    public string Password
-    {
-        get => _password;
-        set => SetProperty(ref _password, value);
-    }
-
-    public bool IsBusy
-    {
-        get => _isBusy;
-        set => SetProperty(ref _isBusy, value);
-    }
-
-    public string? ErrorMessage
-    {
-        get => _errorMessage;
-        set => SetProperty(ref _errorMessage, value);
-    }
-
-    public string? Notice
-    {
-        get => _notice;
-        set => SetProperty(ref _notice, value);
-    }
-
-    public AsyncRelayCommand SignInCommand { get; }
 
     private bool CanSignIn() => !string.IsNullOrWhiteSpace(Email) && !string.IsNullOrWhiteSpace(Password);
 
+    [RelayCommand(CanExecute = nameof(CanSignIn))]
     private async Task SignInAsync()
     {
         IsBusy = true;
@@ -93,4 +61,7 @@ public sealed class SignInViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
+    partial void OnEmailChanged(string value) => SignInCommand.NotifyCanExecuteChanged();
+    partial void OnPasswordChanged(string value) => SignInCommand.NotifyCanExecuteChanged();
 }

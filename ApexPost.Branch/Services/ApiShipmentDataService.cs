@@ -107,6 +107,41 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         await GuardAsync(() => _client.DeleteShipmentV2Async(trackingNumber, cancellationToken));
     }
 
+    /// <summary>
+    /// UC2: records a counter intake as a shipment scan. Best effort - returns
+    /// false (rather than throwing) when the API rejects it, e.g. 403 for roles
+    /// that cannot upload scans; the on-device record is kept regardless.
+    /// </summary>
+    public async Task<bool> AddIntakeScanAsync(string trackingNumber, string location, string? notes, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var courierId = JwtClaims.GetClaim(_client.BearerToken ?? string.Empty, "sub", "courierId") ?? "counter";
+            var request = new ScanUploadRequest
+            {
+                Scans =
+                [
+                    new ShipmentScanDto
+                    {
+                        Id = Guid.NewGuid(),
+                        TrackingNumber = trackingNumber,
+                        ScanType = ScanType.Pickup,
+                        CourierId = courierId,
+                        Location = location,
+                        ScannedAtUtc = DateTimeOffset.UtcNow,
+                        Notes = notes,
+                    },
+                ],
+            };
+            await GuardAsync(() => _client.UploadScansV2Async(trackingNumber, request, cancellationToken));
+            return true;
+        }
+        catch (ApiServiceException)
+        {
+            return false;
+        }
+    }
+
     // ---- helpers -------------------------------------------------------------------------------
 
     /// <summary>Runs a client call, translating ApiException/network failures.</summary>

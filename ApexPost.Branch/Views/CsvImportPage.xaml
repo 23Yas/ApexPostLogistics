@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             x:Class="ApexPost.Branch.Views.CsvImportPage"
+             x:DataType="vm:CsvImportViewModel"
+             Title="CSV import">
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{DynamicResource PageBackground}">
+        <VerticalStackLayout Grid.Row="0" Padding="16,12" Spacing="10">
+            <Label Text="Import shipments from CSV" Style="{StaticResource HeadingLabel}" />
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="Pick .csv file" Command="{Binding PickFileCommand}"
+                        Style="{StaticResource GhostButton}" />
+                <Label Text="{Binding FileName}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <ProgressBar Progress="{Binding Progress}"
+                         IsVisible="{Binding IsImporting}" />
+            <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionLabel}"
+                   IsVisible="{Binding IsImporting}" />
+
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="Import valid rows" Command="{Binding ImportCommand}"
+                        Style="{StaticResource PrimaryButton}" />
+                <Button Text="Cancel" Command="{Binding CancelImportCommand}"
+                        Style="{StaticResource DangerButton}" IsVisible="{Binding IsImporting}" />
+            </HorizontalStackLayout>
+
+            <Label Text="{Binding StatusMessage}" Style="{StaticResource CaptionLabel}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" IsGrouped="True" ItemsSource="{Binding Groups}">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="models:CsvRowGroup">
+                    <Label Text="{Binding Header}" FontFamily="OpenSansSemibold" FontSize="15" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CsvRow">
+                    <Border Style="{StaticResource CardFrame}" Margin="16,0,16,8">
+                        <VerticalStackLayout Spacing="3">
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />
+                                <Label Text="{Binding Result}" Style="{StaticResource CaptionLabel}" />
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding RecipientName, StringFormat='{}{0} • '}{Binding RecipientCity}"
+                                   Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding WeightKg, StringFormat='{}{0:0.##} kg'}"
+                                   Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding Error}" Style="{StaticResource ErrorLabel}"
+                                   IsVisible="{Binding Error, Converter={StaticResource HasText}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="Pick a CSV file to preview rows." Style="{StaticResource CaptionLabel}"
+                       HorizontalTextAlignment="Center" Margin="40,60" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</ContentPage>

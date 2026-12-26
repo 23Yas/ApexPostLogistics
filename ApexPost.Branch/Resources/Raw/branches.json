@@ -1,0 +1,12 @@
+[
+  { "name": "ApexPost Head Office", "city": "London", "latitude": 51.5074, "longitude": -0.1278 },
+  { "name": "Manchester Piccadilly", "city": "Manchester", "latitude": 53.4808, "longitude": -2.2426 },
+  { "name": "Birmingham New Street", "city": "Birmingham", "latitude": 52.4862, "longitude": -1.8904 },
+  { "name": "Leeds Central", "city": "Leeds", "latitude": 53.8008, "longitude": -1.5491 },
+  { "name": "Liverpool Lime Street", "city": "Liverpool", "latitude": 53.4084, "longitude": -2.9916 },
+  { "name": "Bristol Temple Meads", "city": "Bristol", "latitude": 51.4543, "longitude": -2.5879 },
+  { "name": "Newcastle Central", "city": "Newcastle upon Tyne", "latitude": 54.9783, "longitude": -1.6178 },
+  { "name": "Cardiff Central", "city": "Cardiff", "latitude": 51.4816, "longitude": -3.1791 },
+  { "name": "Edinburgh Waverley", "city": "Edinburgh", "latitude": 55.9533, "longitude": -3.1883 },
+  { "name": "Glasgow Central", "city": "Glasgow", "latitude": 55.8642, "longitude": -4.2518 }
+]
