@@ -94,8 +94,13 @@ public sealed partial class ScannerViewModel : ObservableObject, IQueryAttributa
 
         if (Purpose == "bag")
         {
-            // Bag scanning is handled by DispatchBagViewModel via the bag page;
-            // the scanner page is not used for bag mode in this flow.
+            // Return the raw value to the dispatch bag page, which validates
+            // duplicates and checks the shipment exists via the API.
+            await Shell.Current.GoToAsync("..", new Dictionary<string, object>
+            {
+                ["scanResult"] = value,
+            });
+            return;
         }
 
         // UC1: find - check the shipment exists, then open details or offer create.
@@ -107,6 +112,7 @@ public sealed partial class ScannerViewModel : ObservableObject, IQueryAttributa
                 ["scanResult"] = value,
                 ["found"] = true,
             });
+            // Caller (dashboard Scan action) opens shipment-details or offers create.
         }
         catch (ApiServiceException)
         {

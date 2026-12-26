@@ -12,6 +12,9 @@
             VerticalOptions="End"
             Margin="0,0,0,12">
         <HorizontalStackLayout Spacing="4">
+            <Button x:Name="ScanButton" Style="{StaticResource GhostButton}"
+                    Text="Scan" FontSize="12" Padding="12,8"
+                    Command="{Binding ScanCommand, Source={x:Reference NavBar}}" />
             <Button x:Name="DashboardButton" Style="{StaticResource GhostButton}"
                     Text="Dashboard" FontSize="12" Padding="12,8"
                     Command="{Binding NavigationCommand, Source={x:Reference NavBar}}"

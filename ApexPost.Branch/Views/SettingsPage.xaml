@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:services="clr-namespace:ApexPost.Branch.Services"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
              Title="Settings">
     <Grid RowDefinitions="*,Auto" BackgroundColor="{DynamicResource PageBackground}">
         <ScrollView Grid.Row="0" Padding="16">
@@ -50,6 +52,7 @@
         <controls:BottomNavBar Grid.Row="1"
                                ActiveRoute="settings"
                                NavigationCommand="{Binding NavigateCommand}"
+                               ScanCommand="{Binding ScanCommand}"
                                VerticalOptions="End" />
     </Grid>
 </ContentPage>

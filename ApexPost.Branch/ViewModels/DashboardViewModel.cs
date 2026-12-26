@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed partial class DashboardViewModel : ObservableObject
+public sealed partial class DashboardViewModel : ObservableObject, IQueryAttributable
 {
     private readonly IShipmentDataService _data;
 
@@ -51,6 +51,25 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     [RelayCommand]
     private void ViewShipments() => GoTo("//shipments");
+
+    /// <summary>Global Scan action (bottom bar): opens the shared scanner.</summary>
+    [RelayCommand]
+    private async Task ScanAsync()
+        => await Shell.Current.GoToAsync("scanner?purpose=find");
+
+    /// <summary>UC1 result returned by the scanner page.</summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (!query.TryGetValue("scanResult", out var result) || result is not string tracking)
+        {
+            return;
+        }
+
+        var found = query.TryGetValue("found", out var f) && f is true;
+        _ = found
+            ? Shell.Current.GoToAsync($"shipment-details?trackingNumber={Uri.EscapeDataString(tracking)}")
+            : Shell.Current.GoToAsync($"//new-shipment?trackingNumber={Uri.EscapeDataString(tracking)}");
+    }
 
     private async Task LoadCoreAsync()
     {

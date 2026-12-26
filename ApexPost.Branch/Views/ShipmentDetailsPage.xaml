@@ -3,7 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+             x:DataType="vm:ShipmentDetailsViewModel"
              Title="Shipment">
     <Grid RowDefinitions="Auto,Auto,*" BackgroundColor="{DynamicResource PageBackground}">
 
@@ -91,7 +95,7 @@
             <ContentView IsVisible="{Binding IsScans}">
             <CollectionView ItemsSource="{Binding Scans}">
                 <CollectionView.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="models:ShipmentScanInfo">
                         <Border Style="{StaticResource CardFrame}" Margin="16,0,16,10">
                             <HorizontalStackLayout Spacing="12">
                                 <Border WidthRequest="10" HeightRequest="10"

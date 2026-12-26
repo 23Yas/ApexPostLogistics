@@ -102,6 +102,11 @@ public sealed partial class ShipmentsViewModel : ObservableObject
         }
     }
 
+    /// <summary>Global Scan action (bottom bar): opens the shared scanner.</summary>
+    [RelayCommand]
+    private async Task ScanAsync()
+        => await Shell.Current.GoToAsync("scanner?purpose=find");
+
     private async Task LoadPageAsync(int page)
     {
         IsBusy = true;

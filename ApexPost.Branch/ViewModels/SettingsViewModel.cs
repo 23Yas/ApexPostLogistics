@@ -40,4 +40,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task NavigateAsync(string route)
         => await ShellNavigator.GoToTabAsync(route);
+
+    /// <summary>Global Scan action (bottom bar): opens the shared scanner.</summary>
+    [RelayCommand]
+    private async Task ScanAsync()
+        => await Shell.Current.GoToAsync("scanner?purpose=find");
 }

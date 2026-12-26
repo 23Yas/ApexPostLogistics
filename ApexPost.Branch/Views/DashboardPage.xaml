@@ -3,8 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="ApexPost.Branch.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
              Title="Dashboard">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding RefreshCommand}" />
+    </ContentPage.Behaviors>
     <VisualStateManager.VisualStateGroups>
         <VisualStateGroup>
             <VisualState Name="Normal">
@@ -99,6 +105,7 @@
         <controls:BottomNavBar Grid.Row="1"
                                ActiveRoute="dashboard"
                                NavigationCommand="{Binding NavigateCommand}"
+                               ScanCommand="{Binding ScanCommand}"
                                VerticalOptions="End" />
     </Grid>
 </ContentPage>
