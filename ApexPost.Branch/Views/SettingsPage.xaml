@@ -36,6 +36,16 @@
 
                 <Border Style="{StaticResource CardFrame}">
                     <VerticalStackLayout Spacing="10">
+                        <Label Text="Dispatch bag" Style="{StaticResource SectionLabel}" />
+                        <Label Text="Bag limit (parcels)" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <Entry Placeholder="20" Keyboard="Numeric" Text="{Binding BagLimit}" />
+                        <Label Text="Maximum parcels allowed in one dispatch bag (1-200)."
+                               Style="{StaticResource CaptionLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardFrame}">
+                    <VerticalStackLayout Spacing="10">
                         <Label Text="Connection" Style="{StaticResource SectionLabel}" />
                         <Label Text="API endpoint" Style="{StaticResource FieldLabel}" Margin="0" />
                         <Label Text="{x:Static services:ApiBaseAddress.Current}"

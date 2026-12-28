@@ -36,6 +36,30 @@ public sealed partial class LabelViewModel : ObservableObject, IQueryAttributabl
         }
     }
 
+    /// <summary>Share the tracking number/label details via the OS share sheet.</summary>
+    [RelayCommand]
+    private async Task ShareAsync()
+    {
+        if (Shipment is null)
+        {
+            return;
+        }
+        try
+        {
+            await Share.Default.RequestAsync(new ShareTextRequest
+            {
+                Text = $"ApexPost shipment {Shipment.TrackingNumber}\n"
+                     + $"To: {Shipment.RecipientName}, {Shipment.RecipientCity}\n"
+                     + $"Weight: {Shipment.WeightKg:0.##} kg • Price: £{Shipment.Price:0.00}",
+                Title = "Shipment label",
+            });
+        }
+        catch (Exception)
+        {
+            // Share sheet unavailable - ignore.
+        }
+    }
+
     [RelayCommand]
     private async Task LoadAsync()
     {

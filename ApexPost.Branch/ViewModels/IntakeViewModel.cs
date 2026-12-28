@@ -60,7 +60,16 @@ public sealed partial class IntakeViewModel : ObservableObject, IQueryAttributab
         {
             TrackingNumber = s;
         }
+        // Returned from scanner?purpose=intake via ".."
+        if (query.TryGetValue("scanResult", out var sr) && sr is string scanned)
+        {
+            TrackingNumber = scanned;
+        }
     }
+
+    [RelayCommand]
+    private async Task ScanAsync()
+        => await Shell.Current.GoToAsync("scanner?purpose=intake");
 
     partial void OnPhotoPathChanged(string? value) => OnPropertyChanged(nameof(HasPhoto));
 

@@ -13,8 +13,12 @@
             <Label Text="Shipment label" Style="{StaticResource HeadingLabel}" />
             <Entry Placeholder="APX-12345678" Text="{Binding TrackingNumber}"
                    ReturnType="Done" />
-            <Button Text="Load" Command="{Binding LoadCommand}"
-                    Style="{StaticResource GhostButton}" HorizontalOptions="Start" />
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="Load" Command="{Binding LoadCommand}"
+                        Style="{StaticResource GhostButton}" />
+                <Button Text="Share" Command="{Binding ShareCommand}"
+                        Style="{StaticResource GhostButton}" />
+            </HorizontalStackLayout>
             <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" />
 
             <Border Style="{StaticResource CardFrame}">

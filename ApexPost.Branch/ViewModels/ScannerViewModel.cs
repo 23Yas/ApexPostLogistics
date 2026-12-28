@@ -98,10 +98,10 @@ public sealed partial class ScannerViewModel : ObservableObject, IQueryAttributa
         FlashFeedback(success: true);
         StatusText = $"Scanned: {value}";
 
-        if (Purpose == "bag")
+        if (Purpose is "bag" or "intake")
         {
-            // Return the raw value to the dispatch bag page, which validates
-            // duplicates and checks the shipment exists via the API.
+            // Return the raw value to the caller (bag validates + API-checks;
+            // intake just prefills the tracking field).
             await Shell.Current.GoToAsync("..", new Dictionary<string, object>
             {
                 ["scanResult"] = value,

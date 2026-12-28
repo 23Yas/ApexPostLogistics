@@ -25,6 +25,10 @@
                                       VerticalOptions="Start" />
                 <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
                                        Spacing="8" Margin="0,10,0,0">
+                    <Button Text="Receive" Command="{Binding ReceiveCommand}"
+                            Style="{StaticResource PrimaryButton}" FontSize="12" Padding="12,6" />
+                    <Button Text="Label" Command="{Binding LabelCommand}"
+                            Style="{StaticResource GhostButton}" FontSize="12" Padding="12,6" />
                     <Button Text="Edit" Command="{Binding EditCommand}"
                             Style="{StaticResource GhostButton}" FontSize="12" Padding="12,6" />
                     <Button Text="Delete" Command="{Binding DeleteCommand}"
@@ -88,6 +92,32 @@
                                Text="{Binding Shipment.LatestScanLocation, FallbackValue='No scans yet'}" />
                     </Grid>
                 </Border>
+
+                <!-- Counter intake records stored on this device (UC2) -->
+                <Label Text="Counter intake (this device)" Style="{StaticResource SectionLabel}" Margin="16,8,16,0" />
+                <CollectionView ItemsSource="{Binding IntakeRecords}" HeightRequest="220">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:IntakeRecord">
+                            <Border Style="{StaticResource CardFrame}" Margin="16,0,16,8">
+                                <HorizontalStackLayout Spacing="10">
+                                    <VerticalStackLayout Spacing="2" HorizontalOptions="FillAndExpand">
+                                        <Label Text="{Binding Condition}" FontFamily="OpenSansSemibold" />
+                                        <Label Text="{Binding ReceivedAtUtc, StringFormat='{0:dd MMM HH:mm}'}"
+                                               Style="{StaticResource CaptionLabel}" />
+                                        <Label Text="{Binding CoordinatesRaw, Converter={conv:Coordinates}}"
+                                               Style="{StaticResource CaptionLabel}" />
+                                    </VerticalStackLayout>
+                                    <Label Text="{Binding HasPhoto, StringFormat='{}{0}'}"
+                                           Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <Label Text="No intake records for this shipment."
+                               Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" Margin="20,30" />
+                    </CollectionView.EmptyView>
+                </CollectionView>
             </ScrollView>
             </ContentView>
 

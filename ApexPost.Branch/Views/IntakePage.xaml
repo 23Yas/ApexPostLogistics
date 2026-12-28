@@ -20,6 +20,8 @@
                     <Label Text="Parcel" Style="{StaticResource SectionLabel}" />
                     <Entry Placeholder="APX-12345678" Text="{Binding TrackingNumber}"
                            ReturnType="Next" />
+                    <Button Text="Scan parcel" Command="{Binding ScanCommand}"
+                            Style="{StaticResource GhostButton}" HorizontalOptions="Start" />
                 </VerticalStackLayout>
             </Border>
 

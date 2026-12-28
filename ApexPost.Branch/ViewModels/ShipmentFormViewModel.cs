@@ -88,7 +88,7 @@ public sealed partial class ShipmentFormViewModel : ObservableObject, IQueryAttr
     /// </summary>
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        var isEditRoute = query.ContainsKey("edit") || Shell.Current.CurrentState.Location.OriginalString.Contains("shipment-edit");
+        var isEditRoute = query.ContainsKey("edit");
 
         if (query.TryGetValue("trackingNumber", out var tn) && tn is string tracking && !string.IsNullOrWhiteSpace(tracking))
         {

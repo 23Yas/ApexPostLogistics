@@ -33,6 +33,9 @@ public sealed partial class ShipmentDetailsViewModel : ObservableObject, IQueryA
 
     public ObservableCollection<ShipmentScanInfo> Scans { get; } = [];
 
+    /// <summary>On-device counter intake records for this shipment (UC2).</summary>
+    public ObservableCollection<IntakeRecord> IntakeRecords { get; } = [];
+
     public ShipmentDetailsViewModel(IShipmentDataService data)
     {
         _data = data;
@@ -62,11 +65,19 @@ public sealed partial class ShipmentDetailsViewModel : ObservableObject, IQueryA
     private void ShowScans() => IsOverview = false;
 
     [RelayCommand]
+    private async Task ReceiveAsync()
+        => await Shell.Current.GoToAsync($"intake?trackingNumber={Uri.EscapeDataString(TrackingNumber)}");
+
+    [RelayCommand]
+    private async Task LabelAsync()
+        => await Shell.Current.GoToAsync($"label?trackingNumber={Uri.EscapeDataString(TrackingNumber)}");
+
+    [RelayCommand]
     private async Task EditAsync()
     {
         if (Shipment is not null)
         {
-            await Shell.Current.GoToAsync($"shipment-edit?trackingNumber={Uri.EscapeDataString(Shipment.TrackingNumber)}");
+            await Shell.Current.GoToAsync($"shipment-edit?trackingNumber={Uri.EscapeDataString(Shipment.TrackingNumber)}&edit=true");
         }
     }
 
@@ -117,6 +128,13 @@ public sealed partial class ShipmentDetailsViewModel : ObservableObject, IQueryA
             foreach (var scan in await _data.GetScansAsync(TrackingNumber))
             {
                 Scans.Add(scan);
+            }
+            IntakeRecords.Clear();
+            foreach (var record in App.Intake.LoadAll()
+                         .Where(r => r.TrackingNumber.Equals(TrackingNumber, StringComparison.OrdinalIgnoreCase))
+                         .OrderByDescending(r => r.ReceivedAtUtc))
+            {
+                IntakeRecords.Add(record);
             }
         }
         catch (ApiServiceException ex)
