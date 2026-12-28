@@ -4,13 +4,19 @@
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              xmlns:models="clr-namespace:ApexPost.Branch.Models"
              xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             xmlns:toolkit="clr-namespace:CommunityToolkit.Maui.Converters;assembly=CommunityToolkit.Maui"
              x:Class="ApexPost.Branch.Views.DispatchBagPage"
              x:DataType="vm:DispatchBagViewModel"
              Title="Dispatch bag">
     <Grid RowDefinitions="Auto,*,Auto" BackgroundColor="{DynamicResource PageBackground}">
+        <Grid.Resources>
+            <toolkit:BoolToObjectConverter x:Key="FullToColor"
+                TrueObject="{StaticResource ErrorRed}" FalseObject="{StaticResource Primary}" />
+        </Grid.Resources>
         <VerticalStackLayout Grid.Row="0" Padding="16,12" Spacing="10">
             <Label Text="Dispatch bag" Style="{StaticResource HeadingLabel}" />
-            <Label Text="{Binding CountText}" Style="{StaticResource SectionLabel}" />
+            <Label Text="{Binding CountText}" Style="{StaticResource SectionLabel}"
+                   TextColor="{Binding IsFull, Converter={StaticResource FullToColor}}" />
 
             <HorizontalStackLayout Spacing="10">
                 <Entry Placeholder="APX-12345678" Text="{Binding ScanInput}"

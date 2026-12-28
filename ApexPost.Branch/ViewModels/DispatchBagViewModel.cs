@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Maui.Devices.Sensors;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Storage;
 
@@ -88,6 +89,8 @@ public sealed partial class DispatchBagViewModel : ObservableObject, IQueryAttri
         {
             DuplicatesRejected++;
             StatusMessage = $"Duplicate rejected: {tracking} is already in the bag.";
+            try { Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(120)); }
+            catch (FeatureNotSupportedException) { }
             return;
         }
 

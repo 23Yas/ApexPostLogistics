@@ -37,6 +37,11 @@ public sealed class IntakeRecord
     public double? AccuracyMeters { get; set; }
     public DateTimeOffset ReceivedAtUtc { get; init; } = DateTimeOffset.UtcNow;
     public bool HasPhoto => !string.IsNullOrEmpty(PhotoPath) && File.Exists(PhotoPath);
+
+    /// <summary>"lat,lng" pair for the Coordinates converter; null when no fix.</summary>
+    public string? CoordinatesRaw => Latitude is { } la && Longitude is { } lo
+        ? FormattableString.Invariant($"{la},{lo}")
+        : null;
 }
 
 /// <summary>A branch from Resources/Raw/branches.json (UC6).</summary>

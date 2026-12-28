@@ -93,3 +93,77 @@ public sealed class PathToImageSourceExtension : IMarkupExtension, IValueConvert
     public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
         => throw new NotSupportedException();
 }
+
+/// <summary>"lat,lng" string -> "18.5204° N, 73.8567° E" (null/invalid -> placeholder).</summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class CoordinatesExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+    {
+        if (value is not string s)
+        {
+            return "—";
+        }
+        var parts = s.Split(',');
+        if (parts.Length != 2
+            || !double.TryParse(parts[0], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var lat)
+            || !double.TryParse(parts[1], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var lng))
+        {
+            return "—";
+        }
+        var latHemi = lat >= 0 ? "N" : "S";
+        var lngHemi = lng >= 0 ? "E" : "W";
+        return $"{Math.Abs(lat):0.####}° {latHemi}, {Math.Abs(lng):0.####}° {lngHemi}";
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>Metres (double) -> "850 m" or "2.4 km".</summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class DistanceExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+    {
+        if (value is not double metres || double.IsNaN(metres))
+        {
+            return "—";
+        }
+        return metres < 1000 ? $"{metres:0} m" : $"{metres / 1000:0.0} km";
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>CSV row -> status colour: green valid, red invalid, grey pending import.</summary>
+[Microsoft.Maui.Controls.Xaml.AcceptEmptyServiceProvider]
+public sealed class CsvRowStateExtension : IMarkupExtension, IValueConverter
+{
+    public object ProvideValue(IServiceProvider serviceProvider) => this;
+
+    public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+    {
+        if (value is not Models.CsvRow row)
+        {
+            return Colors.Gray;
+        }
+        if (!string.IsNullOrEmpty(row.Result))
+        {
+            return row.Result.StartsWith("Created", StringComparison.OrdinalIgnoreCase)
+                ? Color.FromArgb("#1B7F3B")
+                : Color.FromArgb("#B3261E");
+        }
+        return row.IsValid ? Color.FromArgb("#1B7F3B") : Color.FromArgb("#B3261E");
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}

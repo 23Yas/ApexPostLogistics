@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
              x:Class="ApexPost.Branch.Views.BranchFinderPage"
              x:DataType="vm:BranchFinderViewModel"
              Title="Branch finder">
@@ -23,7 +24,7 @@
                                 <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" />
                                 <Label Text="{Binding City}" Style="{StaticResource CaptionLabel}" />
                             </VerticalStackLayout>
-                            <Label Text="{Binding DistanceText}" Style="{StaticResource SectionLabel}"
+                            <Label Text="{Binding DistanceMeters, Converter={conv:Distance}}" Style="{StaticResource SectionLabel}"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>

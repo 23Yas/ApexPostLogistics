@@ -20,6 +20,9 @@
                     BackgroundColor="Transparent" />
         </Grid>
 
+        <!-- Scan feedback flash -->
+        <BoxView Grid.Row="1" HeightRequest="4" Color="{Binding FlashColor}"
+                 HorizontalOptions="Fill" />
         <Label Grid.Row="1" Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}"
                TextColor="White" HorizontalTextAlignment="Center" Margin="16,8" />
 

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
              x:Class="ApexPost.Branch.Views.CsvImportPage"
              x:DataType="vm:CsvImportViewModel"
              Title="CSV import">
@@ -38,7 +39,8 @@
             </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:CsvRow">
-                    <Border Style="{StaticResource CardFrame}" Margin="16,0,16,8">
+                    <Border Style="{StaticResource CardFrame}" Margin="16,0,16,8"
+                            Stroke="{Binding ., Converter={conv:CsvRowState}}" StrokeThickness="2">
                         <VerticalStackLayout Spacing="3">
                             <HorizontalStackLayout Spacing="8">
                                 <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />

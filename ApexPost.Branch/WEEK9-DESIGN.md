@@ -70,11 +70,26 @@ manual `OnPropertyChanged` for computed props (`IsScans`, `CountText`).
   on Dashboard). Custom: `TrackingNumberBehavior` (upper-case, `APX-`+8 digits,
   red tint while invalid) on the shipment form and `NumericRangeBehavior`
   (min/max + numeric keyboard, red tint out of range) on weight/price.
-- **Converters**: own `IValueConverter`s (`StatusColor`, `HasText`,
-  `TabBackground/Foreground`, `InverseBool`, `PathToImageSource`) plus Toolkit
-  converters (`InverseBool` used across pages; Toolkit `IsNotNullOrEmpty`-style
-  visibility via our `HasText`).
+- **Converters**: own `IValueConverter`s — `StatusColor`, `HasText`,
+  `TabBackground/Foreground`, `InverseBool`, `PathToImageSource` (photo →
+  `ImageSource` with placeholder), plus the Week 9 additions
+  `CoordinatesExtension` (`"lat,lng"` → `"18.5204° N, 73.8567° E"`, used on the
+  day report), `DistanceExtension` (metres → `"850 m"`/`"2.4 km"`, used on the
+  branch finder) and `CsvRowStateExtension` (row → green/red border on the CSV
+  preview). CommunityToolkit.Maui converters used: `InvertedBoolConverter` and
+  `IsStringNotNullOrEmptyConverter` (Intake page) and `BoolToObjectConverter`
+  (dispatch-bag full-state colour).
+- **Command attributes**: `[RelayCommand(CanExecute=…, AllowConcurrentExecutions=false)]`
+  on the CSV import; `[NotifyCanExecuteChangedFor]` on `ValidRows`/`InvalidRows`/
+  `IsImporting` and `[NotifyPropertyChangedFor]` on `ValidRows`/`InvalidRows`
+  for the group headers.
+- **Scan feedback**: `FlashFeedback` in the scanner — colour flash on the status
+  bar + `Vibration.Default.Vibrate` (60 ms accept / 120 ms reject); duplicate
+  rejection in the bag also vibrates. `VIBRATE` declared in the Android manifest.
 - **FileSaver**: `CommunityToolkit.Maui.Storage.FileSaver` for UC7 CSV export.
+- **Handler customisation (new this week)**: `PickerHandler` mapping
+  `ApexPostFlatPicker` on Android removes the spinner underline tint and adds
+  touch padding (intake condition + settings theme pickers).
 
 ## Advanced binding (Part A)
 

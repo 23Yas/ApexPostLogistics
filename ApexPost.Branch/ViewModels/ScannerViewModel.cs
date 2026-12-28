@@ -1,6 +1,7 @@
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Maui.Devices.Sensors;
 using CommunityToolkit.Mvvm.Input;
 using ZXing.Net.Maui;
 
@@ -29,6 +30,10 @@ public sealed partial class ScannerViewModel : ObservableObject, IQueryAttributa
 
     [ObservableProperty]
     private bool _isSupported = true;
+
+    /// <summary>Scan feedback: brief colour flash on the status area.</summary>
+    [ObservableProperty]
+    private Color _flashColor = Colors.Transparent;
 
     /// <summary>Latest decoded value - the page binds the ZXing view to it.</summary>
     [ObservableProperty]
@@ -90,6 +95,7 @@ public sealed partial class ScannerViewModel : ObservableObject, IQueryAttributa
 
     private async Task HandleScanAsync(string value)
     {
+        FlashFeedback(success: true);
         StatusText = $"Scanned: {value}";
 
         if (Purpose == "bag")
@@ -124,7 +130,23 @@ public sealed partial class ScannerViewModel : ObservableObject, IQueryAttributa
         }
         catch (Exception)
         {
+            FlashFeedback(success: false);
             StatusText = "Can't reach the server. Try again.";
         }
+    }
+
+    /// <summary>Vibration + colour flash on scan/rejection (Android; no-op elsewhere).</summary>
+    private void FlashFeedback(bool success)
+    {
+        FlashColor = success ? Color.FromArgb("#1B7F3B") : Color.FromArgb("#B3261E");
+        try
+        {
+            Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(success ? 60 : 120));
+        }
+        catch (FeatureNotSupportedException)
+        {
+            // Vibration unsupported (e.g. some desktops) - colour flash still shows.
+        }
+        _ = Task.Delay(350).ContinueWith(_ => MainThread.BeginInvokeOnMainThread(() => FlashColor = Colors.Transparent));
     }
 }

@@ -3,9 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             xmlns:toolkit="clr-namespace:CommunityToolkit.Maui.Converters;assembly=CommunityToolkit.Maui"
              x:Class="ApexPost.Branch.Views.IntakePage"
              x:DataType="vm:IntakeViewModel"
              Title="Receive at counter">
+    <ContentPage.Resources>
+        <toolkit:InvertedBoolConverter x:Key="ToolkitInverseBool" />
+        <toolkit:IsStringNotNullOrEmptyConverter x:Key="HasText" />
+    </ContentPage.Resources>
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="14">
             <Label Text="Receive at counter" Style="{StaticResource HeadingLabel}" />
@@ -26,7 +31,7 @@
                            IsVisible="{Binding HasPhoto}" />
                     <Label Text="No photo" Style="{StaticResource CaptionLabel}"
                            HorizontalTextAlignment="Center"
-                           IsVisible="{Binding HasPhoto, Converter={conv:InverseBool}}" />
+                           IsVisible="{Binding HasPhoto, Converter={StaticResource ToolkitInverseBool}}" />
                     <HorizontalStackLayout Spacing="10">
                         <Button Text="Take photo" Command="{Binding TakePhotoCommand}"
                                 Style="{StaticResource GhostButton}" />
@@ -56,11 +61,11 @@
 
             <Label Text="{Binding StatusMessage}" Style="{StaticResource CaptionLabel}" />
             <Label Text="{Binding StatusMessage}" Style="{StaticResource ErrorLabel}"
-                   IsVisible="{Binding StatusMessage, Converter={conv:HasText}}" />
+                   IsVisible="{Binding StatusMessage, Converter={StaticResource HasText}}" />
 
             <HorizontalStackLayout Spacing="10">
                 <Button Text="Save intake" Command="{Binding SaveCommand}"
-                        Style="{StaticResource PrimaryButton}" IsEnabled="{Binding IsBusy, Converter={conv:InverseBool}}" />
+                        Style="{StaticResource PrimaryButton}" IsEnabled="{Binding IsBusy, Converter={StaticResource ToolkitInverseBool}}" />
                 <Button Text="Done" Command="{Binding DoneCommand}"
                         Style="{StaticResource GhostButton}" />
             </HorizontalStackLayout>

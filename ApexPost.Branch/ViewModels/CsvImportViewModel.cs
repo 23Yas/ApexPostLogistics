@@ -31,6 +31,7 @@ public sealed partial class CsvImportViewModel : ObservableObject
     private bool _isBusy;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
     private bool _isImporting;
 
     [ObservableProperty]
@@ -46,9 +47,15 @@ public sealed partial class CsvImportViewModel : ObservableObject
     private double _progress;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ValidHeader))]
+    [NotifyPropertyChangedFor(nameof(InvalidHeader))]
+    [NotifyPropertyChangedFor(nameof(HasRows))]
+    [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
     private List<CsvRow> _validRows = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRows))]
+    [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
     private List<CsvRow> _invalidRows = [];
 
     /// <summary>Grouped rows for the CollectionView: valid first, then invalid.</summary>
@@ -196,7 +203,9 @@ public sealed partial class CsvImportViewModel : ObservableObject
         return null;
     }
 
-    [RelayCommand]
+    private bool CanImport() => ValidRows.Count > 0 && !IsImporting;
+
+    [RelayCommand(CanExecute = nameof(CanImport), AllowConcurrentExecutions = false)]
     private async Task ImportAsync()
     {
         if (ValidRows.Count == 0)

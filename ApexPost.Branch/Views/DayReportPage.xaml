@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
              x:Class="ApexPost.Branch.Views.DayReportPage"
              x:DataType="vm:DayReportViewModel"
              Title="Day report">
@@ -28,7 +29,7 @@
                             </HorizontalStackLayout>
                             <Label Text="{Binding ReceivedAtUtc, StringFormat='{0:HH:mm}'}"
                                    Style="{StaticResource CaptionLabel}" />
-                            <Label Text="{Binding Latitude, StringFormat='{}{0:0.####}'}"
+                            <Label Text="{Binding CoordinatesRaw, Converter={conv:Coordinates}}"
                                    Style="{StaticResource CaptionLabel}" />
                         </VerticalStackLayout>
                     </Border>

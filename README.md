@@ -225,3 +225,12 @@ FileSaver export, all three themes. Design notes: `ApexPost.Branch/WEEK9-DESIGN.
 ### Sample CSV
 `samples/shipments.csv` — 16 rows: 12 valid, 4+ invalid with different
 validation errors, and `APX-12345678` which already exists (API returns 409).
+
+### AI usage note (Week 9)
+Devin (Cognition) assisted with the Week 9 implementation: CommunityToolkit MVVM
+migration, Shell route/query-parameter wiring, the seven use-case pages and
+ViewModels, theme dictionary split, custom behaviors/converters, scan feedback
+and the `WEEK9-DESIGN.md`/README documentation. All code was reviewed and built
+locally for `net10.0-windows10.0.19041.0` and `net10.0-android`. On-device
+verification, screenshots, measurements and `DECISIONS.md` are the student's
+own work.
