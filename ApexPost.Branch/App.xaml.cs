@@ -1,6 +1,7 @@
 ﻿using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
 using ApexPost.Branch.Views;
+using ApexPost.Branch.Resources.Styles;
 using ApexPostClient = ApexPost.Client.Client;
 
 namespace ApexPost.Branch;
@@ -71,10 +72,9 @@ public partial class App : Application
             : (mode == "Dark" ? AppTheme.Dark : AppTheme.Light);
         UserAppTheme = mode == "System" ? AppTheme.Unspecified : effective;
 
-        var source = effective == AppTheme.Dark
-            ? "Resources/Styles/DarkTheme.xaml"
-            : "Resources/Styles/LightTheme.xaml";
-        var dict = new ResourceDictionary { Source = new Uri(source, UriKind.Relative) };
+        ResourceDictionary dict = effective == AppTheme.Dark
+            ? new DarkTheme()
+            : new LightTheme();
 
         if (_themeDictionary is not null)
         {

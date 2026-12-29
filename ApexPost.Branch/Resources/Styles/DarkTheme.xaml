@@ -2,7 +2,8 @@
 <!-- Dark theme resources. Merged by App.xaml.cs when dark/system-dark is active. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ApexPost.Branch.Resources.Styles.DarkTheme">
 
     <SolidColorBrush x:Key="PageBackgroundBrush" Color="#141414" />
     <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1F1F1F" />
