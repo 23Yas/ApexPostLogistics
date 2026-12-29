@@ -183,3 +183,54 @@ dotnet build ApexPost.Branch -f net10.0-android                        # Android
 Sign in with a seeded staff account, e.g. `ava.reed@apexpost.local` / `ApexPostClerk123!` (clerk) or `ella.north@apexpost.local` / `ApexPostAdmin123!` (admin — required for create/edit/delete). See `ApexPost.Branch/MAUI-DESIGN.md` for design notes.
 
 > **Note:** the Android emulator does not run on this development device, so Android screenshots are pending. The Android build (`net10.0-android`) compiles cleanly; run it on an emulator/device with the API's `http` profile (`http://10.0.2.2:5254/`).
+
+## ApexPost Branch App — Week 9: Branch Operations Toolkit
+
+`ApexPost.Branch` is now also the branch operations toolkit: barcode scanning,
+counter intake (photo + GPS), dispatch bags, printable labels, CSV import,
+nearest-branch finder and an end-of-day report — on top of the Weeks 7–8
+shipment screens. See `ApexPost.Branch/WEEK9-DESIGN.md` for the route table,
+Toolkit migration and API-gap notes.
+
+### Run on a physical Android device
+1. Start the API on the PC with the `http` profile (the device reaches the PC
+over the LAN, not `10.0.2.2` — set `ApiBaseAddress.Android.cs` to your PC's LAN
+   IP, e.g. `http://192.168.1.10:5254/`, or use the emulator which maps
+   `10.0.2.2` automatically):
+   ```
+   dotnet run --project ApexPost.Api --launch-profile http
+   ```
+2. Enable **Developer options → USB debugging** on the phone, plug it in, then:
+   ```
+   dotnet build ApexPost.Branch -f net10.0-android -t:Run
+   ```
+   (or deploy the APK from Visual Studio's device picker).
+3. Permissions are requested at first use: **camera** (scanner + intake photo),
+   **location** (GPS proof + branch finder). If denied permanently, each feature
+   shows an "Open settings" message.
+
+> `android:usesCleartextTraffic="true"` in `AndroidManifest.xml` is for
+> **development only** — the dev API is plain HTTP. Remove it for release.
+
+### What works on Windows
+Scanner, camera photo and GPS degrade gracefully (manual entry / "not
+available" messages — no crashes). Fully working on Windows: shipments CRUD,
+CSV import preview + import, label generation (QR + Code 128), day report,
+FileSaver export, all three themes. Design notes: `ApexPost.Branch/WEEK9-DESIGN.md`.
+
+### Allowed packages (Week 9)
+`CommunityToolkit.Mvvm` 8.4.2 · `CommunityToolkit.Maui` 15.0.1 ·
+`ZXing.Net.Maui.Controls` 0.10.4 — no others added.
+
+### Sample CSV
+`samples/shipments.csv` — 16 rows: 12 valid, 4+ invalid with different
+validation errors, and `APX-12345678` which already exists (API returns 409).
+
+### AI usage note (Week 9)
+Devin (Cognition) assisted with the Week 9 implementation: CommunityToolkit MVVM
+migration, Shell route/query-parameter wiring, the seven use-case pages and
+ViewModels, theme dictionary split, custom behaviors/converters, scan feedback
+and the `WEEK9-DESIGN.md`/README documentation. All code was reviewed and built
+locally for `net10.0-windows10.0.19041.0` and `net10.0-android`. On-device
+verification, screenshots, measurements and `DECISIONS.md` are the student's
+own work.

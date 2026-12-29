@@ -1,22 +1,24 @@
-using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
 using ApexPost.Branch.ViewModels;
 
 namespace ApexPost.Branch.Views;
 
 /// <summary>
-/// Create mode: parameterless ctor (used by the Shell flyout item).
-/// Edit mode: pass the ShipmentDetails to prefill the form.
+/// Create mode: flyout route "new-shipment" (optionally ?trackingNumber=prefill).
+/// Edit mode: routed page "shipment-edit?trackingNumber=..." which loads the
+/// existing shipment through the ViewModel.
 /// </summary>
-public partial class ShipmentFormPage : ContentPage
+public partial class ShipmentFormPage : ContentPage, IQueryAttributable
 {
-    public ShipmentFormPage() : this(null)
-    {
-    }
+    private readonly ShipmentFormViewModel _viewModel;
 
-    public ShipmentFormPage(ShipmentDetails? existing)
+    public ShipmentFormPage()
     {
         InitializeComponent();
-        BindingContext = new ShipmentFormViewModel(App.DataService, existing);
+        _viewModel = new ShipmentFormViewModel(App.DataService);
+        BindingContext = _viewModel;
     }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+        => _viewModel.ApplyQueryAttributes(query);
 }

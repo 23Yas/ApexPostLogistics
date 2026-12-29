@@ -4,30 +4,33 @@ using ApexPost.Branch.ViewModels;
 namespace ApexPost.Branch.Views;
 
 /// <summary>
-/// Pushed onto the Shell stack with the tracking number; the ViewModel loads
-/// the shipment and its scans through IShipmentDataService.
+/// Routed page (shipment-details?trackingNumber=...). The tracking number
+/// arrives as a Shell query parameter; the page forwards it to the ViewModel.
 /// </summary>
-public partial class ShipmentDetailsPage : ContentPage
+public partial class ShipmentDetailsPage : ContentPage, IQueryAttributable
 {
     private readonly ShipmentDetailsViewModel _viewModel;
 
-    public ShipmentDetailsPage(string trackingNumber)
+    public ShipmentDetailsPage()
     {
         InitializeComponent();
-        _viewModel = new ShipmentDetailsViewModel(App.DataService, trackingNumber);
+        _viewModel = new ShipmentDetailsViewModel(App.DataService);
         BindingContext = _viewModel;
-        Title = $"Shipment {trackingNumber}";
 
         // Delete confirmation is a UI concern; the ViewModel asks and the
         // page answers via this visual-only hook.
         _viewModel.ConfirmDeleteRequested += () =>
             DisplayAlertAsync("Delete shipment",
-                $"Delete {trackingNumber}? This cannot be undone.", "Delete", "Cancel");
+                $"Delete {_viewModel.TrackingNumber}? This cannot be undone.", "Delete", "Cancel");
     }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+        => _viewModel.ApplyQueryAttributes(query);
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        Title = $"Shipment {_viewModel.TrackingNumber}";
         _ = _viewModel.LoadAsync();
     }
 }

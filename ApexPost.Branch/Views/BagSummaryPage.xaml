@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             x:Class="ApexPost.Branch.Views.BagSummaryPage"
+             x:DataType="vm:BagSummaryViewModel"
+             Title="Bag summary">
+    <VerticalStackLayout Padding="16" Spacing="14">
+        <Label Text="{Binding Title}" Style="{StaticResource HeadingLabel}" />
+        <Label Text="{Binding StatsText}" Style="{StaticResource CaptionLabel}" />
+        <Label Text="{Binding DurationText, StringFormat='Duration: {0}'}" Style="{StaticResource CaptionLabel}" />
+
+        <CollectionView ItemsSource="{Binding Bag.Items}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BagItem">
+                    <Border Style="{StaticResource CardFrame}" Margin="0,0,0,8">
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />
+                            <Label Text="{Binding RecipientName}" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding City}" Style="{StaticResource CaptionLabel}" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="No items in this bag." Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" Margin="40,60" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <Button Text="Done" Command="{Binding DoneCommand}" Style="{StaticResource PrimaryButton}" />
+    </VerticalStackLayout>
+</ContentPage>

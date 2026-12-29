@@ -2,7 +2,10 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
              x:Class="ApexPost.Branch.Views.ShipmentFormPage"
+             x:DataType="vm:ShipmentFormViewModel"
              Title="{Binding Title}">
     <Grid RowDefinitions="*,Auto" BackgroundColor="{DynamicResource PageBackground}">
         <ScrollView Grid.Row="0" Padding="16">
@@ -17,7 +20,11 @@
                     <Entry Placeholder="APX-12345678"
                            Keyboard="Url"
                            Text="{Binding TrackingNumber}"
-                           IsEnabled="{Binding IsCreate}" />
+                           IsEnabled="{Binding IsCreate}">
+                        <Entry.Behaviors>
+                            <behaviors:TrackingNumberBehavior />
+                        </Entry.Behaviors>
+                    </Entry>
                     <Label Text="{Binding TrackingNumberError}"
                            Style="{StaticResource ErrorLabel}"
                            IsVisible="{Binding TrackingNumberError, Converter={conv:HasText}}" />
@@ -25,16 +32,22 @@
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0">
                             <Label Text="Weight (kg)" Style="{StaticResource FieldLabel}" />
-                            <Entry Placeholder="0.00" Keyboard="Numeric"
-                                   Text="{Binding WeightKg}" />
+                            <Entry Placeholder="0.00" Text="{Binding WeightKg}">
+                                <Entry.Behaviors>
+                                    <behaviors:NumericRangeBehavior Minimum="0.1" Maximum="70" />
+                                </Entry.Behaviors>
+                            </Entry>
                             <Label Text="{Binding WeightKgError}"
                                    Style="{StaticResource ErrorLabel}"
                                    IsVisible="{Binding WeightKgError, Converter={conv:HasText}}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1">
                             <Label Text="Price (£)" Style="{StaticResource FieldLabel}" />
-                            <Entry Placeholder="0.00" Keyboard="Numeric"
-                                   Text="{Binding Price}" />
+                            <Entry Placeholder="0.00" Text="{Binding Price}">
+                                <Entry.Behaviors>
+                                    <behaviors:NumericRangeBehavior Minimum="0" Maximum="10000" />
+                                </Entry.Behaviors>
+                            </Entry>
                             <Label Text="{Binding PriceError}"
                                    Style="{StaticResource ErrorLabel}"
                                    IsVisible="{Binding PriceError, Converter={conv:HasText}}" />

@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class ShipmentsViewModel : ObservableObject
+public sealed partial class ShipmentsViewModel : ObservableObject
 {
     public static readonly string[] StatusFilters =
         ["All", "Created", "PickedUp", "InTransit", "OutForDelivery", "Delivered", "Failed"];
@@ -14,112 +15,97 @@ public sealed class ShipmentsViewModel : ObservableObject
 
     private readonly IShipmentDataService _data;
 
+    [ObservableProperty]
     private bool _isBusy;
+
+    [ObservableProperty]
     private string? _errorMessage;
+
+    [ObservableProperty]
     private string _searchText = string.Empty;
+
+    [ObservableProperty]
     private string _selectedStatus = "All";
+
+    [ObservableProperty]
+    private string _pageInfo = string.Empty;
+
     private int _page = 1;
     private bool _hasMore;
-    private string _pageInfo = string.Empty;
     private List<ShipmentSummary> _pageItems = [];
 
     public ShipmentsViewModel(IShipmentDataService data)
     {
         _data = data;
-
-        RefreshCommand = new AsyncRelayCommand(LoadFirstPageAsync);
-        NavigateCommand = new AsyncRelayCommand(async p => await ShellNavigator.GoToTabAsync((string)p!));
-        SelectStatusCommand = new RelayCommand(p =>
-        {
-            if (p is string status)
-            {
-                SelectedStatus = status;
-            }
-        });
-        NextPageCommand = new AsyncRelayCommand(NextPageAsync, () => _hasMore);
-        PreviousPageCommand = new AsyncRelayCommand(PreviousPageAsync, () => _page > 1);
-        OpenDetailsCommand = new AsyncRelayCommand(async p =>
-        {
-            if (p is ShipmentSummary shipment)
-            {
-                var page = new Views.ShipmentDetailsPage(shipment.TrackingNumber);
-                await Shell.Current.Navigation.PushAsync(page);
-            }
-        });
-        NewShipmentCommand = new RelayCommand(() =>
-        {
-            try
-            {
-                _ = Shell.Current.GoToAsync("//new-shipment");
-            }
-            catch (Exception)
-            {
-                // Shell may not be ready.
-            }
-        });
     }
 
     /// <summary>Items currently shown (after the client-side search filter).</summary>
     public ObservableCollection<ShipmentSummary> Items { get; } = [];
 
-    public bool IsBusy
-    {
-        get => _isBusy;
-        set => SetProperty(ref _isBusy, value);
-    }
-
-    public string? ErrorMessage
-    {
-        get => _errorMessage;
-        set => SetProperty(ref _errorMessage, value);
-    }
-
-    public string SearchText
-    {
-        get => _searchText;
-        set
-        {
-            if (SetProperty(ref _searchText, value))
-            {
-                ApplyClientFilter();
-            }
-        }
-    }
-
-    public string SelectedStatus
-    {
-        get => _selectedStatus;
-        set
-        {
-            if (SetProperty(ref _selectedStatus, value))
-            {
-                _ = LoadFirstPageAsync();
-            }
-        }
-    }
-
-    public string PageInfo
-    {
-        get => _pageInfo;
-        private set => SetProperty(ref _pageInfo, value);
-    }
-
     public IReadOnlyList<string> Statuses => StatusFilters;
-
-    public AsyncRelayCommand RefreshCommand { get; }
-    public AsyncRelayCommand NavigateCommand { get; }
-    public RelayCommand SelectStatusCommand { get; }
-    public AsyncRelayCommand NextPageCommand { get; }
-    public AsyncRelayCommand PreviousPageCommand { get; }
-    public AsyncRelayCommand OpenDetailsCommand { get; }
-    public RelayCommand NewShipmentCommand { get; }
 
     /// <summary>Called when the page appears.</summary>
     public Task LoadFirstPageAsync() => LoadPageAsync(1);
 
+    partial void OnSearchTextChanged(string value) => ApplyClientFilter();
+
+    partial void OnSelectedStatusChanged(string value)
+    {
+        _ = LoadPageAsync(1);
+        SelectStatusCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
+    private async Task Refresh() => await LoadPageAsync(1);
+
+    [RelayCommand]
+    private async Task NavigateAsync(string route)
+        => await ShellNavigator.GoToTabAsync(route);
+
+    [RelayCommand]
+    private void SelectStatus(string? status)
+    {
+        if (!string.IsNullOrEmpty(status))
+        {
+            SelectedStatus = status;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanNextPage))]
     private async Task NextPageAsync() => await LoadPageAsync(_page + 1);
 
+    [RelayCommand(CanExecute = nameof(CanPreviousPage))]
     private async Task PreviousPageAsync() => await LoadPageAsync(_page - 1);
+
+    private bool CanNextPage() => _hasMore;
+    private bool CanPreviousPage() => _page > 1;
+
+    [RelayCommand]
+    private async Task OpenDetailsAsync(ShipmentSummary? shipment)
+    {
+        if (shipment is not null)
+        {
+            await Shell.Current.GoToAsync($"shipment-details?trackingNumber={Uri.EscapeDataString(shipment.TrackingNumber)}");
+        }
+    }
+
+    [RelayCommand]
+    private void NewShipment()
+    {
+        try
+        {
+            _ = Shell.Current.GoToAsync("//new-shipment");
+        }
+        catch (Exception)
+        {
+            // Shell may not be ready.
+        }
+    }
+
+    /// <summary>Global Scan action (bottom bar): opens the shared scanner.</summary>
+    [RelayCommand]
+    private async Task ScanAsync()
+        => await Shell.Current.GoToAsync("scanner?purpose=find");
 
     private async Task LoadPageAsync(int page)
     {
@@ -143,9 +129,14 @@ public sealed class ShipmentsViewModel : ObservableObject
         finally
         {
             IsBusy = false;
-            ((AsyncRelayCommand)NextPageCommand).RaiseCanExecuteChanged();
-            ((AsyncRelayCommand)PreviousPageCommand).RaiseCanExecuteChanged();
+            NotifyPagingCommands();
         }
+    }
+
+    private void NotifyPagingCommands()
+    {
+        NextPageCommand.NotifyCanExecuteChanged();
+        PreviousPageCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>

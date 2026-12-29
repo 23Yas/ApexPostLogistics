@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
+             xmlns:toolkit="clr-namespace:CommunityToolkit.Maui.Converters;assembly=CommunityToolkit.Maui"
+             x:Class="ApexPost.Branch.Views.DispatchBagPage"
+             x:DataType="vm:DispatchBagViewModel"
+             Title="Dispatch bag">
+    <Grid RowDefinitions="Auto,*,Auto" BackgroundColor="{DynamicResource PageBackground}">
+        <Grid.Resources>
+            <toolkit:BoolToObjectConverter x:Key="FullToColor"
+                TrueObject="{StaticResource ErrorRed}" FalseObject="{StaticResource Primary}" />
+        </Grid.Resources>
+        <VerticalStackLayout Grid.Row="0" Padding="16,12" Spacing="10">
+            <Label Text="Dispatch bag" Style="{StaticResource HeadingLabel}" />
+            <Label Text="{Binding CountText}" Style="{StaticResource SectionLabel}"
+                   TextColor="{Binding IsFull, Converter={StaticResource FullToColor}}" />
+
+            <HorizontalStackLayout Spacing="10">
+                <Entry Placeholder="APX-12345678" Text="{Binding ScanInput}"
+                       ReturnType="Done" HorizontalOptions="FillAndExpand" />
+                <Button Text="Add" Command="{Binding AddScanCommand}"
+                        Style="{StaticResource PrimaryButton}" />
+                <Button Text="Scan" Command="{Binding ScanWithCameraCommand}"
+                        Style="{StaticResource GhostButton}" />
+            </HorizontalStackLayout>
+
+            <Label Text="{Binding StatusMessage}" Style="{StaticResource CaptionLabel}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BagItem">
+                    <Border Style="{StaticResource CardFrame}" Margin="16,0,16,8">
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding RecipientName}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding City}" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="40,60" Spacing="8">
+                    <Label Text="Bag is empty" Style="{StaticResource SectionLabel}" HorizontalTextAlignment="Center" />
+                    <Label Text="Scan or type tracking numbers to add parcels." Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <Button Grid.Row="2" Text="Close bag" Command="{Binding CloseBagCommand}"
+                Style="{StaticResource PrimaryButton}" Margin="16,8,16,24" />
+    </Grid>
+</ContentPage>

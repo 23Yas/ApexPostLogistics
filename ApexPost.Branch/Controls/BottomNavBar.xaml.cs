@@ -17,6 +17,9 @@ public partial class BottomNavBar : ContentView
     public static readonly BindableProperty NavigationCommandProperty = BindableProperty.Create(
         nameof(NavigationCommand), typeof(ICommand), typeof(BottomNavBar));
 
+    public static readonly BindableProperty ScanCommandProperty = BindableProperty.Create(
+        nameof(ScanCommand), typeof(ICommand), typeof(BottomNavBar));
+
     public string ActiveRoute
     {
         get => (string)GetValue(ActiveRouteProperty);
@@ -27,6 +30,12 @@ public partial class BottomNavBar : ContentView
     {
         get => (ICommand?)GetValue(NavigationCommandProperty);
         set => SetValue(NavigationCommandProperty, value);
+    }
+
+    public ICommand? ScanCommand
+    {
+        get => (ICommand?)GetValue(ScanCommandProperty);
+        set => SetValue(ScanCommandProperty, value);
     }
 
     public BottomNavBar()

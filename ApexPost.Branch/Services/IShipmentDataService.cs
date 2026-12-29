@@ -24,6 +24,9 @@ public interface IShipmentDataService
     Task<ShipmentDetails> UpdateStatusAsync(string trackingNumber, string status, CancellationToken cancellationToken = default);
 
     Task DeleteShipmentAsync(string trackingNumber, CancellationToken cancellationToken = default);
+
+    /// <summary>UC2: record a counter intake as a shipment scan (best effort).</summary>
+    Task<bool> AddIntakeScanAsync(string trackingNumber, string location, string? notes, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Staff sign-in abstraction, switched alongside the data service.</summary>

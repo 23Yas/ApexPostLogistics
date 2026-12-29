@@ -1,105 +1,137 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>Create/edit shipment form. The API stays the final judge: 400
 /// field errors are shown beside the matching inputs.</summary>
-public sealed class ShipmentFormViewModel : ObservableObject
+public sealed partial class ShipmentFormViewModel : ObservableObject, IQueryAttributable
 {
     public static readonly string[] StatusOptions =
         ["Created", "PickedUp", "InTransit", "OutForDelivery", "Delivered", "Failed"];
 
     private readonly IShipmentDataService _data;
-    private readonly ShipmentDetails? _existing;
+    private ShipmentDetails? _existing;
 
+    [ObservableProperty]
     private bool _isBusy;
-    private bool _isEdit;
+
+    [ObservableProperty]
     private string? _errorMessage;
 
+    [ObservableProperty]
     private string _trackingNumber = string.Empty;
+
+    [ObservableProperty]
     private string _weightKg = string.Empty;
+
+    [ObservableProperty]
     private string _price = string.Empty;
+
+    [ObservableProperty]
     private string _recipientName = string.Empty;
+
+    [ObservableProperty]
     private string _recipientPhone = string.Empty;
+
+    [ObservableProperty]
     private string _recipientAddress = string.Empty;
+
+    [ObservableProperty]
     private string _recipientCity = string.Empty;
+
+    [ObservableProperty]
     private string _status = "Created";
 
+    [ObservableProperty]
     private string? _trackingNumberError;
+
+    [ObservableProperty]
     private string? _weightKgError;
+
+    [ObservableProperty]
     private string? _priceError;
+
+    [ObservableProperty]
     private string? _recipientNameError;
+
+    [ObservableProperty]
     private string? _recipientPhoneError;
+
+    [ObservableProperty]
     private string? _recipientAddressError;
+
+    [ObservableProperty]
     private string? _recipientCityError;
+
+    [ObservableProperty]
     private string? _statusError;
 
-    public ShipmentFormViewModel(IShipmentDataService data, ShipmentDetails? existing = null)
+    public ShipmentFormViewModel(IShipmentDataService data)
     {
         _data = data;
-        _existing = existing;
-        _isEdit = existing is not null;
-
-        if (existing is not null)
-        {
-            _trackingNumber = existing.TrackingNumber;
-            _weightKg = existing.WeightKg.ToString("0.##");
-            _price = existing.Price.ToString("0.##");
-            _recipientName = existing.RecipientName;
-            _recipientPhone = existing.RecipientPhone;
-            _recipientAddress = existing.RecipientAddress;
-            _recipientCity = existing.RecipientCity;
-            _status = existing.Status;
-        }
-
-        SaveCommand = new AsyncRelayCommand(SaveAsync, CanSave);
-        CancelCommand = new AsyncRelayCommand(async _ => await GoBackAsync());
-
-        // Re-evaluate CanExecute whenever any field changes.
-        PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName is nameof(TrackingNumber) or nameof(WeightKg) or nameof(Price)
-                or nameof(RecipientName) or nameof(RecipientPhone) or nameof(RecipientAddress)
-                or nameof(RecipientCity))
-            {
-                ((AsyncRelayCommand)SaveCommand).RaiseCanExecuteChanged();
-            }
-        };
     }
 
-    public bool IsEdit => _isEdit;
-    public bool IsCreate => !_isEdit;
+    public bool IsEdit => _existing is not null;
+    public bool IsCreate => _existing is null;
 
-    public string Title => _isEdit ? "Edit Shipment" : "New Shipment";
+    public string Title => IsEdit ? "Edit Shipment" : "New Shipment";
 
     public IReadOnlyList<string> Statuses => StatusOptions;
 
-    public bool IsBusy { get => _isBusy; private set => SetProperty(ref _isBusy, value); }
-    public string? ErrorMessage { get => _errorMessage; private set => SetProperty(ref _errorMessage, value); }
+    /// <summary>
+    /// Route query parameters:
+    ///   new-shipment?trackingNumber=APX-...   (prefill, e.g. from scanner)
+    ///   shipment-edit?trackingNumber=...      (load existing shipment)
+    /// </summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        var isEditRoute = query.ContainsKey("edit");
 
-    public string TrackingNumber { get => _trackingNumber; set => SetProperty(ref _trackingNumber, value); }
-    public string WeightKg { get => _weightKg; set => SetProperty(ref _weightKg, value); }
-    public string Price { get => _price; set => SetProperty(ref _price, value); }
-    public string RecipientName { get => _recipientName; set => SetProperty(ref _recipientName, value); }
-    public string RecipientPhone { get => _recipientPhone; set => SetProperty(ref _recipientPhone, value); }
-    public string RecipientAddress { get => _recipientAddress; set => SetProperty(ref _recipientAddress, value); }
-    public string RecipientCity { get => _recipientCity; set => SetProperty(ref _recipientCity, value); }
-    public string Status { get => _status; set => SetProperty(ref _status, value); }
+        if (query.TryGetValue("trackingNumber", out var tn) && tn is string tracking && !string.IsNullOrWhiteSpace(tracking))
+        {
+            if (isEditRoute)
+            {
+                _ = LoadForEditAsync(tracking);
+            }
+            else
+            {
+                TrackingNumber = tracking; // prefill for create
+            }
+        }
+    }
 
-    public string? TrackingNumberError { get => _trackingNumberError; private set => SetProperty(ref _trackingNumberError, value); }
-    public string? WeightKgError { get => _weightKgError; private set => SetProperty(ref _weightKgError, value); }
-    public string? PriceError { get => _priceError; private set => SetProperty(ref _priceError, value); }
-    public string? RecipientNameError { get => _recipientNameError; private set => SetProperty(ref _recipientNameError, value); }
-    public string? RecipientPhoneError { get => _recipientPhoneError; private set => SetProperty(ref _recipientPhoneError, value); }
-    public string? RecipientAddressError { get => _recipientAddressError; private set => SetProperty(ref _recipientAddressError, value); }
-    public string? RecipientCityError { get => _recipientCityError; private set => SetProperty(ref _recipientCityError, value); }
-    public string? StatusError { get => _statusError; private set => SetProperty(ref _statusError, value); }
+    private async Task LoadForEditAsync(string trackingNumber)
+    {
+        IsBusy = true;
+        try
+        {
+            var existing = await _data.GetShipmentAsync(trackingNumber);
+            _existing = existing;
+            OnPropertyChanged(nameof(IsEdit));
+            OnPropertyChanged(nameof(IsCreate));
+            OnPropertyChanged(nameof(Title));
 
-    public AsyncRelayCommand SaveCommand { get; }
-    public AsyncRelayCommand CancelCommand { get; }
-
+            TrackingNumber = existing.TrackingNumber;
+            WeightKg = existing.WeightKg.ToString("0.##");
+            Price = existing.Price.ToString("0.##");
+            RecipientName = existing.RecipientName;
+            RecipientPhone = existing.RecipientPhone;
+            RecipientAddress = existing.RecipientAddress;
+            RecipientCity = existing.RecipientCity;
+            Status = existing.Status;
+        }
+        catch (ApiServiceException ex)
+        {
+            ErrorMessage = ex.Detail ?? ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     private bool CanSave()
         => !string.IsNullOrWhiteSpace(TrackingNumber)
@@ -122,6 +154,16 @@ public sealed class ShipmentFormViewModel : ObservableObject
         Status = Status,
     };
 
+    // Re-evaluate CanExecute whenever any field changes.
+    partial void OnTrackingNumberChanged(string value) => SaveCommand.NotifyCanExecuteChanged();
+    partial void OnWeightKgChanged(string value) => SaveCommand.NotifyCanExecuteChanged();
+    partial void OnPriceChanged(string value) => SaveCommand.NotifyCanExecuteChanged();
+    partial void OnRecipientNameChanged(string value) => SaveCommand.NotifyCanExecuteChanged();
+    partial void OnRecipientPhoneChanged(string value) => SaveCommand.NotifyCanExecuteChanged();
+    partial void OnRecipientAddressChanged(string value) => SaveCommand.NotifyCanExecuteChanged();
+    partial void OnRecipientCityChanged(string value) => SaveCommand.NotifyCanExecuteChanged();
+
+    [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
     {
         ClearFieldErrors();
@@ -130,7 +172,7 @@ public sealed class ShipmentFormViewModel : ObservableObject
         try
         {
             var draft = BuildDraft();
-            if (_isEdit && _existing is not null)
+            if (IsEdit && _existing is not null)
             {
                 await _data.UpdateShipmentAsync(_existing.TrackingNumber, draft);
                 if (!string.Equals(_existing.Status, Status, StringComparison.Ordinal))
@@ -157,12 +199,21 @@ public sealed class ShipmentFormViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private async Task CancelAsync() => await GoBackAsync();
+
     // The create form is a flyout page with nothing to pop, so return to the
     // shipments list; the edit page was pushed and can pop normally.
     private Task GoBackAsync()
-        => _isEdit
+        => IsEdit
             ? Shell.Current.Navigation.PopAsync()
             : Shell.Current.GoToAsync("//shipments");
+
+    private void ClearFieldErrors()
+    {
+        TrackingNumberError = WeightKgError = PriceError = null;
+        RecipientNameError = RecipientPhoneError = RecipientAddressError = RecipientCityError = StatusError = null;
+    }
 
     private void ApplyError(ApiServiceException ex)
     {
@@ -172,13 +223,13 @@ public sealed class ShipmentFormViewModel : ObservableObject
             {
                 switch (field.ToLowerInvariant())
                 {
-                    case "trackingNumber": TrackingNumberError = message; break;
-                    case "weightKg": WeightKgError = message; break;
+                    case "trackingnumber": TrackingNumberError = message; break;
+                    case "weightkg": WeightKgError = message; break;
                     case "price": PriceError = message; break;
-                    case "recipientName": RecipientNameError = message; break;
-                    case "recipientPhone": RecipientPhoneError = message; break;
-                    case "recipientAddress": RecipientAddressError = message; break;
-                    case "recipientCity": RecipientCityError = message; break;
+                    case "recipientname": RecipientNameError = message; break;
+                    case "recipientphone": RecipientPhoneError = message; break;
+                    case "recipientaddress": RecipientAddressError = message; break;
+                    case "recipientcity": RecipientCityError = message; break;
                     case "status": StatusError = message; break;
                 }
             }
@@ -221,17 +272,5 @@ public sealed class ShipmentFormViewModel : ObservableObject
             0 => "Can't reach the server. Check your connection and try again.",
             _ => ex.Detail ?? ex.Message,
         };
-    }
-
-    private void ClearFieldErrors()
-    {
-        TrackingNumberError = null;
-        WeightKgError = null;
-        PriceError = null;
-        RecipientNameError = null;
-        RecipientPhoneError = null;
-        RecipientAddressError = null;
-        RecipientCityError = null;
-        StatusError = null;
     }
 }

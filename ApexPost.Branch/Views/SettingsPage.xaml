@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:services="clr-namespace:ApexPost.Branch.Services"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
              Title="Settings">
     <Grid RowDefinitions="*,Auto" BackgroundColor="{DynamicResource PageBackground}">
         <ScrollView Grid.Row="0" Padding="16">
@@ -26,11 +28,19 @@
                 <Border Style="{StaticResource CardFrame}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Appearance" Style="{StaticResource SectionLabel}" />
-                        <HorizontalStackLayout Spacing="12">
-                            <Label Text="Dark theme" VerticalOptions="Center" />
-                            <Switch IsToggled="{Binding IsDarkTheme}"
-                                    HorizontalOptions="End" />
-                        </HorizontalStackLayout>
+                        <Label Text="Theme" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <Picker ItemsSource="{Binding ThemeModeOptions}"
+                                SelectedItem="{Binding ThemeMode}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardFrame}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Dispatch bag" Style="{StaticResource SectionLabel}" />
+                        <Label Text="Bag limit (parcels)" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <Entry Placeholder="20" Keyboard="Numeric" Text="{Binding BagLimit}" />
+                        <Label Text="Maximum parcels allowed in one dispatch bag (1-200)."
+                               Style="{StaticResource CaptionLabel}" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -52,6 +62,7 @@
         <controls:BottomNavBar Grid.Row="1"
                                ActiveRoute="settings"
                                NavigationCommand="{Binding NavigateCommand}"
+                               ScanCommand="{Binding ScanCommand}"
                                VerticalOptions="End" />
     </Grid>
 </ContentPage>

@@ -45,6 +45,21 @@ public static class HandlerCustomizations
                     }
                 });
 #endif
+
+#if ANDROID
+            // 3. Week 9: Picker used by intake condition + settings theme -
+            //    remove the default underline tint and pad for touch.
+            Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping(
+                "ApexPostFlatPicker",
+                (handler, view) =>
+                {
+                    if (handler.PlatformView is Microsoft.Maui.Platform.MauiPicker picker)
+                    {
+                        picker.BackgroundTintList = new Android.Content.Res.ColorStateList(
+                            [new int[0]], [Android.Graphics.Color.Transparent]);
+                    }
+                });
+#endif
         });
     }
 }

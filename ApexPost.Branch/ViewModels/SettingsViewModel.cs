@@ -1,45 +1,64 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class SettingsViewModel : ObservableObject
+public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly SessionService _session;
 
+    [ObservableProperty]
     private bool _isBusy;
-    private bool _isDarkTheme;
+
+    [ObservableProperty]
+    private string _themeMode = "System";
+
+    /// <summary>Max parcels per dispatch bag (UC3 / decision D7).</summary>
+    [ObservableProperty]
+    private int _bagLimit = DispatchBagViewModel.DefaultBagLimit;
+
+    public static readonly string[] ThemeModes = ["System", "Light", "Dark"];
 
     public SettingsViewModel(SessionService session)
     {
         _session = session;
-        _isDarkTheme = Application.Current?.UserAppTheme == AppTheme.Dark
-            || (Application.Current?.UserAppTheme == AppTheme.Unspecified
-                && Application.Current?.RequestedTheme == AppTheme.Dark);
-
-        SignOutCommand = new RelayCommand(() => _session.SignOut());
-        NavigateCommand = new AsyncRelayCommand(async p => await ShellNavigator.GoToTabAsync((string)p!));
+        _themeMode = App.ThemeMode;
+        _bagLimit = Preferences.Get(DispatchBagViewModel.BagLimitPreferenceKey, DispatchBagViewModel.DefaultBagLimit);
     }
 
-    /// <summary>Two-way bound to the theme switch; applies immediately.</summary>
-    public bool IsDarkTheme
+    partial void OnBagLimitChanged(int value)
     {
-        get => _isDarkTheme;
-        set
+        var clamped = Math.Clamp(value, 1, 200);
+        if (clamped != value)
         {
-            if (SetProperty(ref _isDarkTheme, value) && Application.Current is not null)
-            {
-                Application.Current.UserAppTheme = value ? AppTheme.Dark : AppTheme.Light;
-            }
+            BagLimit = clamped;
+            return;
         }
+        Preferences.Set(DispatchBagViewModel.BagLimitPreferenceKey, clamped);
     }
 
-    public bool IsBusy { get => _isBusy; private set => SetProperty(ref _isBusy, value); }
+    /// <summary>Two-way bound to the theme picker; applies and persists immediately.</summary>
+    partial void OnThemeModeChanged(string value)
+    {
+        App.ApplyTheme(value);
+    }
+
+    public IReadOnlyList<string> ThemeModeOptions => ThemeModes;
 
     public string UserEmail => _session.Current?.Email ?? string.Empty;
     public string UserRole => _session.Current?.Role ?? string.Empty;
     public string ApiBaseAddress => Services.ApiBaseAddress.Current;
 
-    public RelayCommand SignOutCommand { get; }
-    public AsyncRelayCommand NavigateCommand { get; }
+    [RelayCommand]
+    private void SignOut() => _session.SignOut();
+
+    [RelayCommand]
+    private async Task NavigateAsync(string route)
+        => await ShellNavigator.GoToTabAsync(route);
+
+    /// <summary>Global Scan action (bottom bar): opens the shared scanner.</summary>
+    [RelayCommand]
+    private async Task ScanAsync()
+        => await Shell.Current.GoToAsync("scanner?purpose=find");
 }

@@ -1,117 +1,87 @@
 using System.Collections.ObjectModel;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class ShipmentDetailsViewModel : ObservableObject
+public sealed partial class ShipmentDetailsViewModel : ObservableObject, IQueryAttributable
 {
     private readonly IShipmentDataService _data;
-    private readonly string _trackingNumber;
 
+    [ObservableProperty]
     private bool _isBusy;
+
+    [ObservableProperty]
     private bool _isOverview = true;
+
+    [ObservableProperty]
     private string? _errorMessage;
+
+    [ObservableProperty]
     private string? _infoMessage;
+
+    [ObservableProperty]
     private ShipmentDetails? _shipment;
+
+    [ObservableProperty]
+    private string _trackingNumber = string.Empty;
 
     /// <summary>Raised when delete needs user confirmation; page returns true to proceed.</summary>
     public event Func<Task<bool>>? ConfirmDeleteRequested;
 
-    public ShipmentDetailsViewModel(IShipmentDataService data, string trackingNumber)
-    {
-        _data = data;
-        _trackingNumber = trackingNumber;
-
-        RefreshCommand = new AsyncRelayCommand(LoadAsync);
-        ShowOverviewCommand = new RelayCommand(() => IsOverview = true);
-        ShowScansCommand = new RelayCommand(() => IsOverview = false);
-        EditCommand = new AsyncRelayCommand(async _ =>
-        {
-            if (Shipment is not null)
-            {
-                var page = new Views.ShipmentFormPage(Shipment);
-                await Shell.Current.Navigation.PushAsync(page);
-            }
-        });
-        DeleteCommand = new AsyncRelayCommand(DeleteAsync);
-    }
-
     public ObservableCollection<ShipmentScanInfo> Scans { get; } = [];
 
-    public ShipmentDetails? Shipment
+    /// <summary>On-device counter intake records for this shipment (UC2).</summary>
+    public ObservableCollection<IntakeRecord> IntakeRecords { get; } = [];
+
+    public ShipmentDetailsViewModel(IShipmentDataService data)
     {
-        get => _shipment;
-        private set => SetProperty(ref _shipment, value);
+        _data = data;
     }
 
-    public bool IsBusy
-    {
-        get => _isBusy;
-        set => SetProperty(ref _isBusy, value);
-    }
+    public bool IsScans => !IsOverview;
 
-    public bool IsOverview
+    partial void OnIsOverviewChanged(bool value) => OnPropertyChanged(nameof(IsScans));
+
+    /// <summary>Route query parameter: shipment-details?trackingNumber=...</summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        get => _isOverview;
-        set
+        if (query.TryGetValue("trackingNumber", out var tn) && tn is string s && !string.IsNullOrWhiteSpace(s))
         {
-            if (SetProperty(ref _isOverview, value))
-            {
-                OnPropertyChanged(nameof(IsScans));
-            }
+            TrackingNumber = s;
+            _ = LoadCoreAsync();
         }
     }
-
-    public bool IsScans => !_isOverview;
-
-    public string? ErrorMessage
-    {
-        get => _errorMessage;
-        set => SetProperty(ref _errorMessage, value);
-    }
-
-    public string? InfoMessage
-    {
-        get => _infoMessage;
-        set => SetProperty(ref _infoMessage, value);
-    }
-
-    public string TrackingNumber => _trackingNumber;
-
-    public AsyncRelayCommand RefreshCommand { get; }
-    public RelayCommand ShowOverviewCommand { get; }
-    public RelayCommand ShowScansCommand { get; }
-    public AsyncRelayCommand EditCommand { get; }
-    public AsyncRelayCommand DeleteCommand { get; }
 
     /// <summary>Called by the page when it appears.</summary>
     public Task LoadAsync() => LoadCoreAsync();
 
-    private async Task LoadCoreAsync()
+    [RelayCommand]
+    private void ShowOverview() => IsOverview = true;
+
+    [RelayCommand]
+    private void ShowScans() => IsOverview = false;
+
+    [RelayCommand]
+    private async Task ReceiveAsync()
+        => await Shell.Current.GoToAsync($"intake?trackingNumber={Uri.EscapeDataString(TrackingNumber)}");
+
+    [RelayCommand]
+    private async Task LabelAsync()
+        => await Shell.Current.GoToAsync($"label?trackingNumber={Uri.EscapeDataString(TrackingNumber)}");
+
+    [RelayCommand]
+    private async Task EditAsync()
     {
-        IsBusy = true;
-        ErrorMessage = null;
-        try
+        if (Shipment is not null)
         {
-            Shipment = await _data.GetShipmentAsync(_trackingNumber);
-            Scans.Clear();
-            foreach (var scan in await _data.GetScansAsync(_trackingNumber))
-            {
-                Scans.Add(scan);
-            }
-        }
-        catch (ApiServiceException ex)
-        {
-            ErrorMessage = FriendlyError(ex);
-        }
-        finally
-        {
-            IsBusy = false;
+            await Shell.Current.GoToAsync($"shipment-edit?trackingNumber={Uri.EscapeDataString(Shipment.TrackingNumber)}&edit=true");
         }
     }
 
+    [RelayCommand]
     private async Task DeleteAsync()
     {
         if (ConfirmDeleteRequested is not null && !await ConfirmDeleteRequested())
@@ -123,8 +93,8 @@ public sealed class ShipmentDetailsViewModel : ObservableObject
         ErrorMessage = null;
         try
         {
-            await _data.DeleteShipmentAsync(_trackingNumber);
-            await Shell.Current.Navigation.PopAsync();
+            await _data.DeleteShipmentAsync(TrackingNumber);
+            await Shell.Current.GoToAsync("..", true);
         }
         catch (ApiServiceException ex)
         {
@@ -136,8 +106,46 @@ public sealed class ShipmentDetailsViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private async Task Refresh() => await LoadCoreAsync();
+
     internal void NotifyShipmentChanged(ShipmentDetails updated)
         => Shipment = updated;
+
+    private async Task LoadCoreAsync()
+    {
+        if (string.IsNullOrWhiteSpace(TrackingNumber))
+        {
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            Shipment = await _data.GetShipmentAsync(TrackingNumber);
+            Scans.Clear();
+            foreach (var scan in await _data.GetScansAsync(TrackingNumber))
+            {
+                Scans.Add(scan);
+            }
+            IntakeRecords.Clear();
+            foreach (var record in App.Intake.LoadAll()
+                         .Where(r => r.TrackingNumber.Equals(TrackingNumber, StringComparison.OrdinalIgnoreCase))
+                         .OrderByDescending(r => r.ReceivedAtUtc))
+            {
+                IntakeRecords.Add(record);
+            }
+        }
+        catch (ApiServiceException ex)
+        {
+            ErrorMessage = FriendlyError(ex);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     private static string FriendlyError(ApiServiceException ex) => ex.StatusCode switch
     {
