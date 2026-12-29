@@ -156,5 +156,3 @@ My choice: degrade gracefully and never crash, and keep everything that does not
 Trade-off I accepted: counter work continues on a laptop, but it takes extra steps without a live camera scan.
 
 One thing I would change with more time: I would check the wording of the message on a laptop with location turned off.
-
-Evidence: ../../evidence/branch-label-windows.md, windows-verification.md.
