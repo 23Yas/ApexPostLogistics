@@ -31,6 +31,9 @@
                                              Value="{Binding TrackingNumber}"
                                              x:Name="CodeBarcode"
                                              BackgroundColor="White" />
+                    <Label x:Name="LabelFallback" IsVisible="False"
+                           Text="Barcode preview is not available on this device. Tracking number shown below."
+                           Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
                     <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" FontSize="18"
                            HorizontalTextAlignment="Center" />
                     <Label Text="{Binding Shipment.RecipientCity, StringFormat='City: {0}'}"
